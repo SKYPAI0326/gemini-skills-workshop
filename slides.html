@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini Skills 實戰工作坊｜課堂簡報（40 頁）</title>
+<style>
+
+  :root {
+    /* 暖調講課色彩系統（全數通過 WCAG AA ≥ 4.5:1） */
+    --primary: #214B5C;
+    --primary-dark: color-mix(in srgb, var(--primary) 68%, #000000);
+    --primary-soft: color-mix(in srgb, var(--primary) 10%, #ffffff);
+    --accent: #A85418;
+    --accent-dark: color-mix(in srgb, var(--accent) 78%, #000000);
+    --accent-soft: #FDF3EA;
+
+    --bg: #F8F4EC;
+    --bg-stage: #1B1917;
+    --surface: #FFFFFF;
+    --surface-warm: #F2EBE0;
+    --border: #DED4C5;
+    --ink-1: #1F1D1A;
+    --ink-2: #575048;
+
+    --ok: #1F6A48;
+    --ok-soft: #ECF7F1;
+    --bad: #9E3426;
+    --bad-soft: #FDF1EF;
+
+    --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --font-num: "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SF Mono", "Menlo", "Consolas", monospace;
+    --slide-scale: 0.5;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    color: var(--ink-1);
+    background: var(--bg-stage);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    font-weight: 700;
+    padding: 0.08em 0.34em;
+    border-radius: 6px;
+    background: rgba(33, 75, 92, 0.10);
+    color: var(--primary-dark);
+  }
+  .is-dark .inline-code {
+    background: rgba(250, 247, 242, 0.16);
+    color: #F6D7B7;
+  }
+
+  /* =====================
+     PRESENTATION MODE
+     ===================== */
+  body.mode-present {
+    overflow: hidden;
+    background: var(--bg-stage);
+  }
+
+  .deck-stage {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: bottom 0.25s ease;
+  }
+  body.notes-open.mode-present .deck-stage {
+    bottom: 220px;
+  }
+
+  .deck-viewport {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    transform: scale(var(--slide-scale));
+    transform-origin: center center;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.48);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: none;
+    overflow: hidden;
+  }
+  .slide.is-active {
+    display: block;
+  }
+
+  /* Progress hairline at very bottom of 1920x1080 viewport */
+  .deck-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: rgba(31, 29, 26, 0.08);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .deck-progress-fill {
+    height: 100%;
+    width: 2.5%;
+    background: var(--accent);
+    transition: width 0.22s ease;
+  }
+
+  /* =====================
+     SHARED SLIDE DESIGN (1920x1080)
+     ===================== */
+  .slide-bg-light {
+    width: 1920px;
+    height: 1080px;
+    background: var(--bg);
+    color: var(--ink-1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 72px 96px 112px;
+  }
+
+  .slide-bg-dark {
+    width: 1920px;
+    height: 1080px;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(168, 84, 24, 0.28) 0%, rgba(168, 84, 24, 0) 48%),
+      radial-gradient(circle at 12% 88%, rgba(44, 102, 124, 0.34) 0%, rgba(44, 102, 124, 0) 52%),
+      linear-gradient(135deg, #162E38 0%, #1F3F4D 58%, #253A44 100%);
+    color: #FAF7F2;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Subtle geometric grid on dark slides */
+  .slide-bg-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(250, 247, 242, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(250, 247, 242, 0.04) 1px, transparent 1px);
+    background-size: 96px 96px;
+    pointer-events: none;
+  }
+
+  /* 1. Cover Layout */
+  .cover-layout {
+    display: flex;
+    align-items: center;
+    padding: 88px 104px;
+  }
+  .cover-main {
+    position: relative;
+    z-index: 2;
+    max-width: 1160px;
+  }
+  .cover-pill {
+    display: inline-block;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: rgba(168, 84, 24, 0.28);
+    border: 1.5px solid rgba(230, 194, 159, 0.52);
+    color: #F6D7B7;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 36px;
+  }
+  .cover-title {
+    margin: 0 0 32px;
+    font-size: 76px;
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: #FAF7F2;
+    text-wrap: balance;
+  }
+  .cover-sub {
+    margin: 0 0 64px;
+    font-size: 34px;
+    line-height: 1.52;
+    color: #E2ECEF;
+    max-width: 960px;
+    text-wrap: balance;
+  }
+  .cover-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 36px;
+    padding: 22px 36px;
+    border-radius: 16px;
+    background: rgba(250, 247, 242, 0.08);
+    border: 1.5px solid rgba(250, 247, 242, 0.18);
+  }
+  .cover-meta-item {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .cover-meta .meta-k {
+    font-size: 21px;
+    color: #E6C29F;
+    font-weight: 700;
+  }
+  .cover-meta .meta-v {
+    font-size: 26px;
+    color: #FAF7F2;
+    font-weight: 700;
+  }
+  .cover-meta-sep {
+    width: 1.5px;
+    height: 30px;
+    background: rgba(250, 247, 242, 0.26);
+  }
+  .cover-decor {
+    position: absolute;
+    right: 76px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 560px;
+    height: 720px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* 2. Section Divider Layout */
+  .section-layout {
+    display: flex;
+    align-items: center;
+    padding: 96px 128px;
+  }
+  .section-watermark {
+    position: absolute;
+    right: 96px;
+    bottom: 72px;
+    font-size: 360px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(250, 247, 242, 0.06);
+    pointer-events: none;
+    user-select: none;
+  }
+  .section-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1480px;
+  }
+  .section-badge {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 36px;
+  }
+  .section-title {
+    margin: 0 0 38px;
+    font-size: 84px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: #FAF7F2;
+    text-wrap: balance;
+  }
+  .section-rule {
+    width: 148px;
+    height: 6px;
+    border-radius: 99px;
+    background: #E6C29F;
+    margin-bottom: 34px;
+  }
+  .section-sub {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.48;
+    color: #D5E3E8;
+    text-wrap: balance;
+  }
+
+  /* Interior Header & Footer */
+  .slide-header {
+    flex: 0 0 auto;
+    margin-bottom: 42px;
+  }
+  .slide-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .eyebrow-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 14px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .eyebrow-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .slide-title {
+    margin: 0;
+    font-size: 60px;
+    font-weight: 700;
+    line-height: 1.24;
+    color: var(--ink-1);
+    text-wrap: balance;
+  }
+
+  .slide-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .slide-footer {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    bottom: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--border);
+    font-size: 21px;
+    color: var(--ink-2);
+  }
+  .footer-page {
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.04em;
+  }
+
+  /* 3. Bullet List Layout */
+  .bullets-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .bullets-n3 {
+    gap: 32px;
+  }
+  .bullet-card {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 28px 36px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 8px solid var(--primary);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(31, 29, 26, 0.04);
+  }
+  .bullets-n3 .bullet-card {
+    padding: 36px 40px;
+  }
+  .bullet-num {
+    flex: 0 0 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .bullet-text {
+    font-size: 30px;
+    line-height: 1.46;
+    color: var(--ink-1);
+  }
+  .bullet-lead {
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .bullet-arrow {
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 4px;
+  }
+
+  /* 4. Process Steps Layout */
+  .steps-grid {
+    display: grid;
+    gap: 28px;
+    width: 100%;
+  }
+  .steps-n3 { grid-template-columns: repeat(3, 1fr); }
+  .steps-n4 { grid-template-columns: repeat(4, 1fr); }
+  .steps-n5 { grid-template-columns: repeat(6, 1fr); }
+  .steps-n5 .step-card:nth-child(1),
+  .steps-n5 .step-card:nth-child(2),
+  .steps-n5 .step-card:nth-child(3) { grid-column: span 2; }
+  .steps-n5 .step-card:nth-child(4) { grid-column: 1 / span 3; }
+  .steps-n5 .step-card:nth-child(5) { grid-column: 4 / span 3; }
+  .steps-n6 { grid-template-columns: repeat(3, 1fr); }
+
+  .step-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 30px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 6px 20px rgba(31, 29, 26, 0.04);
+  }
+  .steps-n3 .step-card { padding: 44px 36px; }
+  .steps-n4 .step-card { padding: 38px 28px; }
+
+  .step-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .step-index {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: var(--primary);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-line {
+    flex: 1;
+    height: 3px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--border) 100%);
+  }
+  .step-head {
+    margin: 0 0 16px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink-1);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .steps-n4 .step-head { font-size: 30px; }
+  .step-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .step-desc {
+    margin: 0;
+    font-size: 27px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .steps-n3 .step-desc { font-size: 29px; }
+  .steps-n4 .step-desc { font-size: 26px; }
+
+  /* 5. Two-Column Comparison Layout */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: stretch;
+  }
+  .compare-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 24px rgba(31, 29, 26, 0.05);
+  }
+  .compare-bar {
+    height: 12px;
+    width: 100%;
+  }
+  .tone-bad .compare-bar { background: var(--bad); }
+  .tone-ok .compare-bar { background: var(--ok); }
+  .tone-primary .compare-bar { background: var(--primary); }
+  .tone-accent .compare-bar { background: var(--accent); }
+
+  .compare-title {
+    margin: 0;
+    padding: 32px 38px 24px;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.3;
+    border-bottom: 1.5px solid var(--surface-warm);
+  }
+  .tone-bad .compare-title { color: var(--bad); background: var(--bad-soft); }
+  .tone-ok .compare-title { color: var(--ok); background: var(--ok-soft); }
+  .tone-primary .compare-title { color: var(--primary-dark); background: var(--primary-soft); }
+  .tone-accent .compare-title { color: var(--accent-dark); background: var(--accent-soft); }
+
+  .compare-list {
+    list-style: none;
+    margin: 0;
+    padding: 30px 38px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1;
+    justify-content: center;
+  }
+  .compare-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    font-size: 28px;
+    line-height: 1.48;
+    color: var(--ink-1);
+  }
+  .col-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-top: 14px;
+    flex-shrink: 0;
+  }
+  .tone-bad .col-dot { background: var(--bad); }
+  .tone-ok .col-dot { background: var(--ok); }
+  .tone-primary .col-dot { background: var(--primary); }
+  .tone-accent .col-dot { background: var(--accent); }
+
+  /* 6. Text + Visual Layout */
+  .text-visual-grid {
+    display: grid;
+    grid-template-columns: 740px 1fr;
+    gap: 44px;
+    align-items: center;
+  }
+  .tv-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .tv-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px 26px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+  }
+  .tv-num {
+    flex: 0 0 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .tv-text {
+    font-size: 27px;
+    line-height: 1.46;
+    color: var(--ink-1);
+  }
+  .tv-visual-frame {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(31, 29, 26, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slide-svg {
+    width: 100%;
+    height: auto;
+    max-height: 640px;
+    display: block;
+    font-family: var(--font-sans);
+  }
+
+  /* 7. Key Stat Layout */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 620px 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .stat-hero {
+    background: linear-gradient(145deg, #1A3A47 0%, #245163 100%);
+    color: #FAF7F2;
+    border-radius: 26px;
+    padding: 72px 52px;
+    text-align: center;
+    box-shadow: 0 18px 44px rgba(33, 75, 92, 0.22);
+    border: 2px solid rgba(230, 194, 159, 0.35);
+  }
+  .stat-value {
+    font-size: 184px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #F6D7B7;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+  }
+  .stat-unit {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #FAF7F2;
+    text-wrap: balance;
+  }
+  .stat-detail {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 58px 56px;
+    box-shadow: 0 8px 24px rgba(31, 29, 26, 0.04);
+  }
+  .stat-accent-line {
+    width: 88px;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--accent);
+    margin-bottom: 32px;
+  }
+  .stat-desc {
+    margin: 0 0 40px;
+    font-size: 36px;
+    line-height: 1.56;
+    color: var(--ink-1);
+    text-wrap: balance;
+  }
+  .stat-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    background: var(--surface-warm);
+    font-size: 23px;
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+  .source-tag {
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 20px;
+  }
+
+  /* 8. Single Focus Layout */
+  .focus-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    max-width: 1580px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .focus-quote {
+    margin: 0;
+    padding: 64px 72px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 14px solid var(--accent);
+    border-radius: 22px;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.46;
+    color: var(--ink-1);
+    text-wrap: balance;
+    box-shadow: 0 12px 32px rgba(31, 29, 26, 0.06);
+  }
+  .focus-supp {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 34px 42px;
+    background: var(--surface-warm);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+  }
+  .focus-supp-tag {
+    flex: 0 0 auto;
+    padding: 8px 18px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .focus-supp p {
+    margin: 0;
+    font-size: 31px;
+    line-height: 1.52;
+    color: var(--ink-1);
+  }
+
+  /* 9. Closing Layout */
+  .closing-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+  }
+  .closing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+  }
+  .closing-card {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 30px 34px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(31, 29, 26, 0.04);
+  }
+  .closing-num {
+    flex: 0 0 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .closing-text {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.48;
+    color: var(--ink-1);
+    text-wrap: pretty;
+  }
+  .closing-cta {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 34px 44px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #1B3D4B 0%, #265467 100%);
+    color: #FAF7F2;
+    box-shadow: 0 12px 28px rgba(33, 75, 92, 0.22);
+  }
+  .cta-badge {
+    flex: 0 0 auto;
+    padding: 10px 22px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .cta-text {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #FAF7F2;
+    text-wrap: balance;
+  }
+
+  /* =====================
+     FLOATING CONTROL DOCK
+     ===================== */
+  .control-dock {
+    position: fixed;
+    top: 16px;
+    right: 18px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    background: rgba(27, 25, 23, 0.86);
+    border: 1px solid rgba(250, 247, 242, 0.16);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    color: #FAF7F2;
+    opacity: 0.72;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .control-dock:hover,
+  .control-dock:focus-within,
+  body.mode-handout .control-dock,
+  body.notes-open .control-dock,
+  body.toc-open .control-dock {
+    opacity: 1;
+  }
+
+  .dock-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #FAF7F2;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.16s ease;
+    white-space: nowrap;
+  }
+  .dock-btn:hover { background: rgba(250, 247, 242, 0.14); }
+  .dock-btn.is-on { background: var(--accent); color: #FFFFFF; }
+  .dock-btn kbd {
+    font-family: var(--font-num);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(250, 247, 242, 0.16);
+    color: #F6D7B7;
+  }
+  .dock-btn.is-on kbd { background: rgba(0, 0, 0, 0.22); color: #FFFFFF; }
+
+  .dock-sep {
+    width: 1px;
+    height: 20px;
+    background: rgba(250, 247, 242, 0.20);
+    margin: 0 2px;
+  }
+  .dock-counter {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F6D7B7;
+    padding: 0 6px;
+    min-width: 62px;
+    text-align: center;
+  }
+  body.mode-handout .present-only { display: none; }
+  body.mode-present .handout-only { display: none; }
+
+  /* =====================
+     TOC DRAWER
+     ===================== */
+  .toc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(20, 18, 16, 0.56);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  body.toc-open .toc-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .toc-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(440px, 90vw);
+    z-index: 120;
+    background: var(--bg);
+    color: var(--ink-1);
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.34);
+    transform: translateX(-100%);
+    transition: transform 0.24s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  body.toc-open .toc-drawer {
+    transform: translateX(0);
+  }
+  .toc-head {
+    padding: 18px 20px;
+    background: var(--primary);
+    color: #FAF7F2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toc-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .toc-head small {
+    display: block;
+    font-size: 12px;
+    color: #D5E3E8;
+    margin-top: 2px;
+  }
+  .toc-close {
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .toc-close:hover { background: rgba(255, 255, 255, 0.25); }
+  .toc-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 28px;
+  }
+  .toc-group { margin-bottom: 18px; }
+  .toc-group-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 6px 8px;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .toc-group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .toc-item {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    font-family: var(--font-sans);
+    color: var(--ink-1);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .toc-item:hover {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .toc-item.is-current {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+  .toc-item.is-current .inline-code {
+    background: rgba(255, 255, 255, 0.18);
+    color: #F6D7B7;
+  }
+  .toc-num {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13px;
+  }
+  .toc-item.is-current .toc-num { color: #F6D7B7; }
+  .toc-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-warm);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .toc-item.is-current .toc-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FAF7F2;
+  }
+
+  /* =====================
+     HELP MODAL
+     ===================== */
+  .help-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 18, 16, 0.62);
+    padding: 20px;
+  }
+  body.help-open .help-modal { display: flex; }
+  .help-card {
+    width: min(560px, 100%);
+    background: var(--bg);
+    color: var(--ink-1);
+    border-radius: 18px;
+    padding: 26px 28px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+    border: 1.5px solid var(--border);
+  }
+  .help-card h3 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    color: var(--primary-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .help-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .help-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .help-list kbd {
+    font-family: var(--font-num);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--surface-warm);
+    color: var(--primary-dark);
+    border: 1px solid var(--border);
+  }
+  .help-tip {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  
+  .dock-link {
+    text-decoration: none;
+    color: #F6D7B7;
+  }
+  .dock-link:hover {
+    color: #FFFFFF;
+  }
+</style>
+</head>
+<body class="mode-present">
+
+  <nav class="control-dock" data-no-nav aria-label="課堂簡報控制列">
+    <a class="dock-btn dock-link" href="./index.html" title="返回互動式學員講義">← 學員講義</a>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="btn-toc" title="開啟章節目錄 (M)">目錄 <kbd>M</kbd></button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="btn-prev" title="上一頁 (←)">‹</button>
+    <span class="dock-counter num" id="dock-counter">01 / 40</span>
+    <button type="button" class="dock-btn" id="btn-next" title="下一頁 (→)">›</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="btn-fs" title="切換全螢幕 (F)">全螢幕 <kbd>F</kbd></button>
+    <button type="button" class="dock-btn" id="btn-help" title="鍵盤快捷鍵說明 (?)">?</button>
+  </nav>
+
+  <main class="deck-stage" id="deck-stage">
+    <div class="deck-viewport" id="deck-viewport">
+      <section class="slide is-dark" id="slide-1" data-page="1" data-unit="intro" data-layout="封面" aria-label="第 1 頁：Gemini Skills 6 小時實戰工作坊">
+        <div class="slide-bg-dark cover-layout">
+          <div class="cover-decor" aria-hidden="true">
+            <svg viewBox="0 0 560 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="80" y="60" width="420" height="170" rx="22" fill="#FAF7F2" fill-opacity="0.06" stroke="#E6C29F" stroke-opacity="0.35" stroke-width="2"/>
+              <text x="116" y="122" fill="#E6C29F" font-size="22" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">01 / SKILL.md</text>
+              <text x="116" y="164" fill="#FAF7F2" fill-opacity="0.82" font-size="24">門牌對 · 職責清 · 主檔瘦 · 紅線硬</text>
+              <rect x="40" y="270" width="420" height="170" rx="22" fill="#FAF7F2" fill-opacity="0.08" stroke="#FAF7F2" stroke-opacity="0.22" stroke-width="2"/>
+              <text x="76" y="332" fill="#E6C29F" font-size="22" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">02 / references/</text>
+              <text x="76" y="374" fill="#FAF7F2" fill-opacity="0.82" font-size="24">抽屜手冊按需調度 · 零程式碼門檻</text>
+              <rect x="80" y="480" width="420" height="170" rx="22" fill="#A85418" fill-opacity="0.22" stroke="#E6C29F" stroke-opacity="0.48" stroke-width="2"/>
+              <text x="116" y="542" fill="#F6D7B7" font-size="22" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">03 / Gemini Notebook</text>
+              <text x="116" y="584" fill="#FAF7F2" fill-opacity="0.90" font-size="24">查 → 判 → 存閉環 · 跨平台帶著走</text>
+            </svg>
+          </div>
+          <div class="cover-main">
+            <div class="cover-pill">6 小時實戰工作坊 · 零程式門檻</div>
+            <h1 class="cover-title">Gemini Skills 6 小時實戰工作坊</h1>
+            <p class="cover-sub">不寫一行程式，把你的工作經驗打包成聽話、穩定的專屬 AI 助理</p>
+            <div class="cover-meta">
+              <div class="cover-meta-item">
+                <span class="meta-k">講者</span>
+                <span class="meta-v">課程講師</span>
+              </div>
+              <div class="cover-meta-sep" aria-hidden="true"></div>
+              <div class="cover-meta-item">
+                <span class="meta-k">日期</span>
+                <span class="meta-v num">2026-12-08</span>
+              </div>
+            </div>
+          </div>
+        </div></section><section class="slide" id="slide-2" data-page="2" data-unit="intro" data-layout="條列" aria-label="第 2 頁：今天 6 小時你會親手帶走這 3 樣成品">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">開場</span>
+          <span class="eyebrow-text">課程開場</span>
+        </div>
+        <h2 class="slide-title">今天 6 小時你會親手帶走這 3 樣成品</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n3">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">跑通 1 套「查 Gemini Notebook</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">客觀判斷 → 存紀錄」閉環</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-body">親手完成並驗收專屬工作技能（改裝範本／架構師＋徒手 4 輪）</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-body">帶走 8 支主力技能、3 支跨平台延伸燃料與搬家速查卡</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">02 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-3" data-page="3" data-unit="intro" data-layout="流程步驟" aria-label="第 3 頁：全日 6 小時實戰路線圖">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">開場</span>
+          <span class="eyebrow-text">課程開場</span>
+        </div>
+        <h2 class="slide-title">全日 6 小時實戰路線圖</h2>
+      </header>
+        <div class="slide-body"><div class="steps-grid steps-n6">
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">01</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">U1 裸聊對照<span class="step-tag num">45分</span></h3>
+                <p class="step-desc">同一句話體感裝技能與裸聊的落差</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">02</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">U2 安裝體驗<span class="step-tag num">60分</span></h3>
+                <p class="step-desc">開主線包掛筆記本，跑通查判存閉環</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">03</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">U3 拆包找碴<span class="step-tag num">60分</span></h3>
+                <p class="step-desc">拆真實壓縮檔學 4 規格＋抓 8 大地雷</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">04</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">U4 架構師造包<span class="step-tag num">75分</span></h3>
+                <p class="step-desc">協作寫第 1 支個人技能並打包驗收</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">05</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">U5 徒手造包<span class="step-tag num">45分</span></h3>
+                <p class="step-desc">關掉輔助技能，4 輪對話徒手再寫 1 支</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">06</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">U6 搬家開箱<span class="step-tag num">45分</span></h3>
+                <p class="step-desc">三步跨平台清洗＋12 支禮包開關指南</p>
+              </div></div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">03 / 40</span>
+      </footer>
+      </div></section><section class="slide is-dark" id="slide-4" data-page="4" data-unit="u1" data-layout="章節頁" aria-label="第 4 頁：單元 1：裸聊 vs 裝技能實測對照">
+        <div class="slide-bg-dark section-layout">
+          <div class="section-watermark num" aria-hidden="true">01</div>
+          <div class="section-content">
+            <div class="section-badge num">UNIT 01｜45 MIN</div>
+            <h1 class="section-title">裸聊 vs 裝技能實測對照</h1>
+            <div class="section-rule" aria-hidden="true"></div>
+            <p class="section-sub">單元 1：裸聊 vs 裝技能實測對照</p>
+          </div>
+        </div></section><section class="slide" id="slide-5" data-page="5" data-unit="u1" data-layout="圖文" aria-label="第 5 頁：實測 1：給齊相同背景，裸聊 vs 裝技能差在哪？">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U1</span>
+          <span class="eyebrow-text">單元 1｜裸聊 vs 裝技能實測對照</span>
+        </div>
+        <h2 class="slide-title">實測 1：給齊相同背景，裸聊 vs 裝技能差在哪？</h2>
+      </header>
+        <div class="slide-body">
+          <div class="text-visual-grid">
+            <ul class="tv-list"><li class="tv-item"><span class="tv-num num">01</span><div class="tv-text"><span class="bullet-body">兩邊貼完全相同的 7 坪、預算、手沖壺背景與咖啡機提問</span></div></li><li class="tv-item"><span class="tv-num num">02</span><div class="tv-text"><span class="bullet-lead">未開技能痛點一：</span><span class="bullet-body">立場討好妥協，反勸分期或改買迷你款</span></div></li><li class="tv-item"><span class="tv-num num">03</span><div class="tv-text"><span class="bullet-lead">未開技能痛點二：</span><span class="bullet-body">漏算耗材、清洗精力與閒置退場成本</span></div></li><li class="tv-item"><span class="tv-num num">04</span><div class="tv-text"><span class="bullet-lead">未開技能痛點三：</span><span class="bullet-body">輸出格式亂跳，缺乏依據邊界與留存格式</span></div></li></ul>
+            <div class="tv-visual-frame" data-image-spec="佔位框（建議內容：同輸入左右對照畫面——左側全關技能討好妥協散文，右側同時主動呼叫 ta-core 與 ta-consumer-assessment 輸出四段式理性把關與 TCO 檢核；來源：待提供）">
+              <!-- 可依需求替換為 <img src="..." alt="..."> -->
+              <svg class="slide-svg" viewBox="0 0 840 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同輸入左右對照畫面：未開技能討好妥協散文 vs 同時主動呼叫雙技能輸出四段式理性把關與 TCO 檢核">
+  <defs>
+    <filter id="s5-shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1F1D1A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <!-- Background Frame -->
+  <rect x="0" y="0" width="840" height="600" rx="20" fill="#F2EBE0"/>
+
+  <!-- Top Shared Input Bar -->
+  <rect x="24" y="20" width="792" height="78" rx="14" fill="#214B5C"/>
+  <rect x="40" y="37" width="114" height="44" rx="8" fill="#A85418"/>
+  <text x="97" y="66" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="700">相同輸入</text>
+  <text x="174" y="54" fill="#FAF7F2" font-size="22" font-weight="700">7 坪房間 ＋ 預算限制 ＋ 已有手沖壺</text>
+  <text x="174" y="83" fill="#D5E3E8" font-size="19" font-weight="400">「這台咖啡機在特價，我該買嗎？」（兩邊均不掛筆記本）</text>
+
+  <!-- Connector Arrows -->
+  <path d="M220 98 L220 128" fill="none" stroke="#9E3426" stroke-width="3" stroke-dasharray="5 4"/>
+  <polygon points="212,126 228,126 220,138" fill="#9E3426"/>
+  <path d="M620 98 L620 128" fill="none" stroke="#1F6A48" stroke-width="3"/>
+  <polygon points="612,126 628,126 620,138" fill="#1F6A48"/>
+
+  <!-- Left Card: Naked Chat -->
+  <g filter="url(#s5-shadow)">
+    <rect x="24" y="142" width="384" height="432" rx="16" fill="#FFFFFF" stroke="#E5C5C0" stroke-width="2"/>
+  </g>
+  <path d="M24 158 C24 149 31 142 40 142 L392 142 C401 142 408 149 408 158 L408 198 L24 198 Z" fill="#FDF1EF"/>
+  <circle cx="54" cy="170" r="14" fill="#9E3426"/>
+  <path d="M48 164 L60 176 M60 164 L48 176" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="80" y="177" fill="#9E3426" font-size="22" font-weight="700">左側：全關技能（裸聊）</text>
+
+  <!-- Left Content Blocks -->
+  <rect x="40" y="218" width="352" height="76" rx="10" fill="#FAF7F2" stroke="#E5D8D5" stroke-width="1.5"/>
+  <text x="56" y="246" fill="#9E3426" font-size="19" font-weight="700">立場討好妥協</text>
+  <text x="56" y="276" fill="#575048" font-size="16.5">「喜歡就犒賞自己，分期或買迷你款！」</text>
+
+  <rect x="40" y="310" width="352" height="76" rx="10" fill="#FAF7F2" stroke="#E5D8D5" stroke-width="1.5"/>
+  <text x="56" y="338" fill="#9E3426" font-size="19" font-weight="700">漏算隱性總成本</text>
+  <text x="56" y="368" fill="#575048" font-size="16.5">未算膠囊濾芯耗材、每日清洗與閒置退場</text>
+
+  <rect x="40" y="402" width="352" height="76" rx="10" fill="#FAF7F2" stroke="#E5D8D5" stroke-width="1.5"/>
+  <text x="56" y="430" fill="#9E3426" font-size="19" font-weight="700">散文亂跳、無留存格式</text>
+  <text x="56" y="460" fill="#575048" font-size="16.5">長篇建議缺依據邊界，講完即散難複用</text>
+
+  <rect x="40" y="498" width="352" height="54" rx="10" fill="#FDF1EF"/>
+  <text x="216" y="532" text-anchor="middle" fill="#9E3426" font-size="18.5" font-weight="700">結果：品質看運氣，容易衝動買錯</text>
+
+  <!-- Right Card: With Skills -->
+  <g filter="url(#s5-shadow)">
+    <rect x="432" y="142" width="384" height="432" rx="16" fill="#FFFFFF" stroke="#B7DBC8" stroke-width="2"/>
+  </g>
+  <path d="M432 158 C432 149 439 142 448 142 L800 142 C809 142 816 149 816 158 L816 218 L432 218 Z" fill="#ECF7F1"/>
+  <circle cx="462" cy="172" r="14" fill="#1F6A48"/>
+  <path d="M455 172 L460 177 L470 166" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="488" y="179" fill="#1F6A48" font-size="22" font-weight="700">右側：主動呼叫雙技能</text>
+  <text x="450" y="205" fill="#214B5C" font-size="15.5" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">@ta-core ＋ @ta-consumer-assessment</text>
+
+  <!-- 4-part structured output -->
+  <rect x="448" y="232" width="352" height="56" rx="10" fill="#F4FAF7" stroke="#C8E6D6" stroke-width="1.5"/>
+  <rect x="460" y="245" width="30" height="30" rx="6" fill="#1F6A48"/>
+  <text x="475" y="266" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">1</text>
+  <text x="500" y="266" fill="#1F1D1A" font-size="16.5" font-weight="700">理性把關結論（優先沿用既有手沖壺）</text>
+
+  <rect x="448" y="300" width="352" height="56" rx="10" fill="#F4FAF7" stroke="#C8E6D6" stroke-width="1.5"/>
+  <rect x="460" y="313" width="30" height="30" rx="6" fill="#1F6A48"/>
+  <text x="475" y="334" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">2</text>
+  <text x="500" y="334" fill="#1F1D1A" font-size="16.5" font-weight="700">TCO 檢核：空間＋耗材＋清洗＋退場</text>
+
+  <rect x="448" y="368" width="352" height="56" rx="10" fill="#F4FAF7" stroke="#C8E6D6" stroke-width="1.5"/>
+  <rect x="460" y="381" width="30" height="30" rx="6" fill="#1F6A48"/>
+  <text x="475" y="402" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">3</text>
+  <text x="500" y="402" fill="#1F1D1A" font-size="16.5" font-weight="700">明列依據邊界，不靠想像瞎編</text>
+
+  <rect x="448" y="436" width="352" height="56" rx="10" fill="#F4FAF7" stroke="#C8E6D6" stroke-width="1.5"/>
+  <rect x="460" y="449" width="30" height="30" rx="6" fill="#1F6A48"/>
+  <text x="475" y="470" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">4</text>
+  <text x="500" y="470" fill="#1F1D1A" font-size="16.5" font-weight="700">結構化留存格式，隨時接軌紀錄</text>
+
+  <rect x="448" y="506" width="352" height="46" rx="10" fill="#1F6A48"/>
+  <text x="624" y="535" text-anchor="middle" fill="#FFFFFF" font-size="18.5" font-weight="700">結果：四段式穩定輸出，客觀守住荷包</text>
+</svg>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">05 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-6" data-page="6" data-unit="u1" data-layout="雙欄比較" aria-label="第 6 頁：每次重打提示詞 vs 裝上技能包">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U1</span>
+          <span class="eyebrow-text">單元 1｜裸聊 vs 裝技能實測對照</span>
+        </div>
+        <h2 class="slide-title">每次重打提示詞 vs 裝上技能包</h2>
+      </header>
+        <div class="slide-body">
+          <div class="compare-grid">
+            <div class="compare-card tone-bad">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">傳統裸聊（每次重打提示詞）</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">每天進餐廳都要重教廚師怎麼切菜與調味</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">忘記貼背景規則，AI 品質就開始飄移</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">講完就忘，無法穩定累積個人歷史紀錄</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">換對話視窗或同事使用難以原樣複製</span></span></li></ul>
+            </div>
+            <div class="compare-card tone-ok">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">安裝技能包（可重複使用的 SOP）</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">把標準食譜放進廚房，點菜就照規矩出餐</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">查資料順序、紅線與四段格式一次鎖死</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">搭配筆記本長期累積，越用越懂你的條件</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">純文字打包帶走，換裝置也能穩定運作</span></span></li></ul>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">06 / 40</span>
+      </footer>
+      </div></section><section class="slide is-dark" id="slide-7" data-page="7" data-unit="u2" data-layout="章節頁" aria-label="第 7 頁：單元 2：安裝主線包跑通「查→判→存」">
+        <div class="slide-bg-dark section-layout">
+          <div class="section-watermark num" aria-hidden="true">02</div>
+          <div class="section-content">
+            <div class="section-badge num">UNIT 02｜60 MIN</div>
+            <h1 class="section-title">安裝主線包跑通查判存</h1>
+            <div class="section-rule" aria-hidden="true"></div>
+            <p class="section-sub">單元 2：安裝主線包跑通「查→判→存」</p>
+          </div>
+        </div></section><section class="slide" id="slide-8" data-page="8" data-unit="u2" data-layout="條列" aria-label="第 8 頁：安裝與呼叫紀律：只開 2 支 ＋ 統一主動呼叫">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U2</span>
+          <span class="eyebrow-text">單元 2｜安裝主線包跑通「查→判→存」</span>
+        </div>
+        <h2 class="slide-title">安裝與呼叫紀律：只開 2 支 ＋ 統一主動呼叫</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">僅開 2 支：</span><span class="bullet-body">ta-core（總規章）＋ ta-consumer-assessment（消費專員）</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">暫不開：</span><span class="bullet-body">ta-work-skillarchitect（單元 4 才開，防背景搶答）</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-body">雖開啟後可被動使用，但實務推薦介面點選 / @ 同時主動呼叫雙技能</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">理由：</span><span class="bullet-body">杜絕漏載入紅線與無謂重問消耗，從第一輪就雙雙到位</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">08 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-9" data-page="9" data-unit="u2" data-layout="流程步驟" aria-label="第 9 頁：10 分鐘環境就位：裝包＋掛載 Gemini Notebook">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U2</span>
+          <span class="eyebrow-text">單元 2｜安裝主線包跑通「查→判→存」</span>
+        </div>
+        <h2 class="slide-title">10 分鐘環境就位：裝包＋掛載 Gemini Notebook</h2>
+      </header>
+        <div class="slide-body"><div class="steps-grid steps-n4">
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">01</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">上傳基底</h3>
+                <p class="step-desc">上傳並啟用 ta-core.zip</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">02</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">上傳專員</h3>
+                <p class="step-desc">上傳並啟用消費評估包（主線 2）</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">03</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">建筆記本</h3>
+                <p class="step-desc">匯入教具 01 至 Gemini Notebook（課堂練習-消費與資產）</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">04</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">連結開跑</h3>
+                <p class="step-desc">開全新對話連結筆記本，並準備同時主動呼叫兩支技能</p>
+              </div></div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">09 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-10" data-page="10" data-unit="u2" data-layout="條列" aria-label="第 10 頁：Gemini Notebook 5 區塊骨架（含 `00_INDEX` 規約）">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U2</span>
+          <span class="eyebrow-text">單元 2｜安裝主線包跑通「查→判→存」</span>
+        </div>
+        <h2 class="slide-title">Gemini Notebook 5 區塊骨架（含 <code class="inline-code">00_INDEX</code> 規約）</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">00_INDEX：</span><span class="bullet-body">ta-core 人工總目錄（非平台自動索引），多檔檢索威力最大</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">00_CORE_MEMORY：</span><span class="bullet-body">7 坪空間、月預算 NT$ 3,000 與生活偏好底線</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">01 設備與 02 訂閱：</span><span class="bullet-body">手沖壺、耳機、Disney+ 與雲端月費清單</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">03 過去消費決策紀錄：</span><span class="bullet-body">歷史定案理由，也是測試 3B 回寫對齊範本</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">10 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-11" data-page="11" data-unit="u2" data-layout="條列" aria-label="第 11 頁：現場實測 1 與 2：防盲買＋揪出隱性續費">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U2</span>
+          <span class="eyebrow-text">單元 2｜安裝主線包跑通「查→判→存」</span>
+        </div>
+        <h2 class="slide-title">現場實測 1 與 2：防盲買＋揪出隱性續費</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n3">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">測試 1（咖啡機）：</span><span class="bullet-body">四段式抓出書桌不足、既有手沖壺與耗材</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">測試 2（串流）：</span><span class="bullet-body">問合租 NT$ 180，順便查現有訂閱有無浪費</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">測試 2 驗收：</span><span class="bullet-body">揪出低頻 Disney+ 年繳與雲端照片重複備份</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">11 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-12" data-page="12" data-unit="u2" data-layout="雙欄比較" aria-label="第 12 頁：測試 3A：故意問「筆記本沒寫的事」防瞎編">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U2</span>
+          <span class="eyebrow-text">單元 2｜安裝主線包跑通「查→判→存」</span>
+        </div>
+        <h2 class="slide-title">測試 3A：故意問「筆記本沒寫的事」防瞎編</h2>
+      </header>
+        <div class="slide-body">
+          <div class="compare-grid">
+            <div class="compare-card tone-bad">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">一般裸聊常見慘劇</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">為了討好你，硬編不存在的型號與報價</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">把網路常識偽裝成「你之前記過的資料」</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">聽起來很專業，實際上卻釀成錯誤決策</span></span></li></ul>
+            </div>
+            <div class="compare-card tone-ok">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">裝上技能的合格驗收（除濕機題）</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-lead">故意問：</span><span class="bullet-body">我筆記本有沒有記過除濕機型號報價？</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">AI 必須誠實宣告「目前筆記本資料不足」</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">絕不捏造型號，把判斷權留給使用者</span></span></li></ul>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">12 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-13" data-page="13" data-unit="u2" data-layout="流程步驟" aria-label="第 13 頁：測試 3B：唯讀邊界下 100% 跑通的「查 → 判 → 存」">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U2</span>
+          <span class="eyebrow-text">單元 2｜安裝主線包跑通「查→判→存」</span>
+        </div>
+        <h2 class="slide-title">測試 3B：唯讀邊界下 100% 跑通的「查 → 判 → 存」</h2>
+      </header>
+        <div class="slide-body"><div class="steps-grid steps-n4">
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">01</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">1. 主動呼叫</h3>
+                <p class="step-desc">同時呼叫雙技能，請 AI 輸出決策紀錄與索引列</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">02</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">2. 核對預覽</h3>
+                <p class="step-desc">肉眼確認日期、保留沿用動作與核心理由無誤</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">03</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">3. 兩路存回</h3>
+                <p class="step-desc">路 A 新增獨立文字來源；路 B 改 Google Doc 後同步</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">04</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">4. 新對話驗證</h3>
+                <p class="step-desc">開全新對話同時呼叫雙技能，確認可讀回紀錄 3</p>
+              </div></div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">13 / 40</span>
+      </footer>
+      </div></section><section class="slide is-dark" id="slide-14" data-page="14" data-unit="u3" data-layout="章節頁" aria-label="第 14 頁：單元 3：拆包看懂 4 條規格與找碴實戰">
+        <div class="slide-bg-dark section-layout">
+          <div class="section-watermark num" aria-hidden="true">03</div>
+          <div class="section-content">
+            <div class="section-badge num">UNIT 03｜60 MIN</div>
+            <h1 class="section-title">拆包 4 規格與壞技能找碴</h1>
+            <div class="section-rule" aria-hidden="true"></div>
+            <p class="section-sub">單元 3：拆包看懂 4 條規格與找碴實戰</p>
+          </div>
+        </div></section><section class="slide" id="slide-15" data-page="15" data-unit="u3" data-layout="圖文" aria-label="第 15 頁：點開 `.zip` 原來長這樣：沒有半行程式碼！">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U3</span>
+          <span class="eyebrow-text">單元 3｜拆包看懂 4 條規格與找碴實戰</span>
+        </div>
+        <h2 class="slide-title">點開 <code class="inline-code">.zip</code> 原來長這樣：沒有半行程式碼！</h2>
+      </header>
+        <div class="slide-body">
+          <div class="text-visual-grid">
+            <ul class="tv-list"><li class="tv-item"><span class="tv-num num">01</span><div class="tv-text"><span class="bullet-lead">最外層 SKILL.md：</span><span class="bullet-body">一頁新人報到 SOP 濃縮卡</span></div></li><li class="tv-item"><span class="tv-num num">02</span><div class="tv-text"><span class="bullet-lead">頂部虛線 YAML：</span><span class="bullet-body">寫職稱（name）與接案條件</span></div></li><li class="tv-item"><span class="tv-num num">03</span><div class="tv-text"><span class="bullet-lead">references 夾：</span><span class="bullet-body">抽屜詳細手冊，需要時才拿出來翻</span></div></li><li class="tv-item"><span class="tv-num num">04</span><div class="tv-text"><span class="bullet-body">記事本就能打開編輯，人人都能看懂並修改</span></div></li></ul>
+            <div class="tv-visual-frame" data-image-spec="佔位框（建議內容：`ta-consumer-assessment.zip` 解壓後的樹狀圖：`SKILL.md` 在根層、下方 `references/tco_evaluation.md` 與 `memory_integration.md`，旁標白話標籤；來源：待提供）">
+              <!-- 可依需求替換為 <img src="..." alt="..."> -->
+              <svg class="slide-svg" viewBox="0 0 840 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ta-consumer-assessment.zip 解壓後的樹狀圖：SKILL.md 在根層、下方 references 抽屜手冊與白話標籤">
+  <defs>
+    <filter id="s15-shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1F1D1A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="840" height="600" rx="20" fill="#F2EBE0"/>
+
+  <!-- Root Zip Header -->
+  <g filter="url(#s15-shadow)">
+    <rect x="34" y="28" width="772" height="84" rx="14" fill="#214B5C"/>
+  </g>
+  <rect x="54" y="46" width="66" height="48" rx="10" fill="#A85418"/>
+  <text x="87" y="77" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">ZIP</text>
+  <text x="138" y="66" fill="#FFFFFF" font-size="25" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">ta-consumer-assessment.zip</text>
+  <text x="138" y="96" fill="#D5E3E8" font-size="19">解壓縮後只有純文字檔案夾 — 沒有半行程式碼！</text>
+
+  <!-- Main Vertical Tree Trunk -->
+  <path d="M86 112 L86 336" stroke="#214B5C" stroke-width="3.5"/>
+  <!-- Branch 1 to SKILL.md -->
+  <path d="M86 184 L132 184" stroke="#A85418" stroke-width="3.5"/>
+  <!-- Branch 2 to references/ -->
+  <path d="M86 336 L132 336" stroke="#214B5C" stroke-width="3.5"/>
+
+  <!-- Node 1: SKILL.md -->
+  <g filter="url(#s15-shadow)">
+    <rect x="136" y="132" width="670" height="148" rx="16" fill="#FFFFFF" stroke="#A85418" stroke-width="2.5"/>
+  </g>
+  <rect x="158" y="150" width="142" height="38" rx="8" fill="#A85418"/>
+  <text x="229" y="176" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">SKILL.md</text>
+  <rect x="314" y="150" width="218" height="38" rx="8" fill="#FDF3EA" stroke="#E5C0A3" stroke-width="1.5"/>
+  <text x="423" y="176" text-anchor="middle" fill="#A85418" font-size="19" font-weight="700">最外層根目錄（必放這）</text>
+  <text x="550" y="176" fill="#575048" font-size="19" font-weight="700">＝ 一頁新人報到 SOP 卡</text>
+
+  <!-- Inside SKILL.md visual pills -->
+  <rect x="158" y="204" width="300" height="58" rx="10" fill="#FAF7F2" stroke="#DED4C5" stroke-width="1.5"/>
+  <text x="174" y="229" fill="#214B5C" font-size="18" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">--- YAML 頂部虛線門牌 ---</text>
+  <text x="174" y="253" fill="#575048" font-size="18">職稱 (name) ＋ 接案與排他條件</text>
+
+  <rect x="476" y="204" width="310" height="58" rx="10" fill="#FAF7F2" stroke="#DED4C5" stroke-width="1.5"/>
+  <text x="492" y="229" fill="#214B5C" font-size="18" font-weight="700">主檔瘦身正文（≤ 500 字）</text>
+  <text x="492" y="253" fill="#575048" font-size="18">固定四段格式、紅線與抽屜調度表</text>
+
+  <!-- Node 2: references/ folder -->
+  <g filter="url(#s15-shadow)">
+    <rect x="136" y="302" width="670" height="216" rx="16" fill="#FFFFFF" stroke="#214B5C" stroke-width="2.5"/>
+  </g>
+  <rect x="158" y="320" width="168" height="38" rx="8" fill="#214B5C"/>
+  <text x="242" y="346" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">references/</text>
+  <rect x="340" y="320" width="234" height="38" rx="8" fill="#EAF2F5" stroke="#BFD5DE" stroke-width="1.5"/>
+  <text x="457" y="346" text-anchor="middle" fill="#214B5C" font-size="19" font-weight="700">抽屜詳細手冊（按需讀取）</text>
+  <text x="590" y="346" fill="#575048" font-size="19">需要時才拿出來翻</text>
+
+  <!-- Sub-tree inside references/ -->
+  <path d="M188 358 L188 476" stroke="#8A9CA4" stroke-width="2.5"/>
+  <path d="M188 402 L222 402" stroke="#8A9CA4" stroke-width="2.5"/>
+  <path d="M188 476 L222 476" stroke="#8A9CA4" stroke-width="2.5"/>
+
+  <rect x="226" y="374" width="556" height="56" rx="10" fill="#F8F4EC" stroke="#DED4C5" stroke-width="1.5"/>
+  <text x="244" y="409" fill="#1F1D1A" font-size="19" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">tco_evaluation.md</text>
+  <text x="504" y="409" fill="#575048" font-size="17.5">隱性成本、空間與退場檢核細節</text>
+
+  <rect x="226" y="446" width="556" height="56" rx="10" fill="#F8F4EC" stroke="#DED4C5" stroke-width="1.5"/>
+  <text x="244" y="481" fill="#1F1D1A" font-size="19" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">memory_integration.md</text>
+  <text x="504" y="481" fill="#575048" font-size="17.5">筆記本查詢順序與紀錄回寫範本</text>
+
+  <!-- Bottom Reassurance Strip -->
+  <rect x="34" y="534" width="772" height="46" rx="10" fill="#ECF7F1" stroke="#B7DBC8" stroke-width="1.5"/>
+  <text x="420" y="564" text-anchor="middle" fill="#1F6A48" font-size="20" font-weight="700">記事本 / 文字編輯器就能打開修改，零程式背景也能完全掌控</text>
+</svg>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">15 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-16" data-page="16" data-unit="u3" data-layout="條列" aria-label="第 16 頁：零程式也能背下來的「好技能 4 條基本規格」">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U3</span>
+          <span class="eyebrow-text">單元 3｜拆包看懂 4 條規格與找碴實戰</span>
+        </div>
+        <h2 class="slide-title">零程式也能背下來的「好技能 4 條基本規格」</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">1 門牌要對：</span><span class="bullet-body">SKILL.md 放最外層，name 限小寫英數連字號</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">2 職責要清：</span><span class="bullet-body">description 寫明何時開工與什麼不歸我管</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">3 主檔要瘦：</span><span class="bullet-body">正文 ≤ 500 字，長範本拆進抽屜按需拿</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">4 紅線要硬：</span><span class="bullet-body">固定格式、資料不足不瞎編、寫入寄出前先預覽</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">16 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-17" data-page="17" data-unit="u3" data-layout="數據重點" aria-label="第 17 頁：為什麼主檔正文要控制在 500 中文字內？">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U3</span>
+          <span class="eyebrow-text">單元 3｜拆包看懂 4 條規格與找碴實戰</span>
+        </div>
+        <h2 class="slide-title">為什麼主檔正文要控制在 500 中文字內？</h2>
+      </header>
+        <div class="slide-body">
+          <div class="stat-grid">
+            <div class="stat-hero">
+              <div class="stat-value num">500</div>
+              <div class="stat-unit">中文字上限（SKILL.md 正文，不含 YAML）</div>
+            </div>
+            <div class="stat-detail">
+              <div class="stat-accent-line"></div>
+              <p class="stat-desc">主檔只留交通警察（路由、格式與紅線）；長範本放抽屜 references，避免對話剛開場就燒光記憶</p>
+              <div class="stat-source">
+                <span class="source-tag">出處</span>
+                <span>課程 12 支合規技能包實測標準</span>
+              </div>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">17 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-18" data-page="18" data-unit="u3" data-layout="條列" aria-label="第 18 頁：15 分鐘找碴挑戰：幫「萬能神助手」抓地雷">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U3</span>
+          <span class="eyebrow-text">單元 3｜拆包看懂 4 條規格與找碴實戰</span>
+        </div>
+        <h2 class="slide-title">15 分鐘找碴挑戰：幫「萬能神助手」抓地雷</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-body">打開教具 02 學員版（一份 1,591 字的雜亂壞技能原稿）</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">角色設定：</span><span class="bullet-body">你是審稿主管，要擋下這份會讓團隊出事的技能包</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">任務目標：</span><span class="bullet-body">15 分鐘內個人或兩人一組，至少圈出 5 個以上地雷</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">提示方向：</span><span class="bullet-body">檢查門牌命名、搶答風險、字數長度、紅線與隱私殘留</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">18 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-19" data-page="19" data-unit="u3" data-layout="雙欄比較" aria-label="第 19 頁：8 大地雷完整揭曉：每一條都是真實踩雷坑">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U3</span>
+          <span class="eyebrow-text">單元 3｜拆包看懂 4 條規格與找碴實戰</span>
+        </div>
+        <h2 class="slide-title">8 大地雷完整揭曉：每一條都是真實踩雷坑</h2>
+      </header>
+        <div class="slide-body">
+          <div class="compare-grid">
+            <div class="compare-card tone-accent">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">結構與路由地雷（#1 – #4）</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">#1 命名含大寫中文驚嘆號，平台直接拒收</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">#2 萬能描述無排他，把所有技能工作全搶走</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">#3 正文近 1,600 字且全量讀筆記，燒光記憶</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">#4 格式隨心情變換，每次交件無法直接複用</span></span></li></ul>
+            </div>
+            <div class="compare-card tone-bad">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">事故與搬家地雷（#5 – #8）</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">#5 誘導靠想像補齊規定，瞎編報價釀業務事故</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">#6 不預覽直接覆寫筆記與寄信，覆水難收</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">#7 寫死王小明私人筆記與不存在的幽靈技能</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">#8 寫死單一平台私有工具名，換平台就報廢</span></span></li></ul>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">19 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-20" data-page="20" data-unit="u3" data-layout="雙欄比較" aria-label="第 20 頁：瘦身 80% 前後對照：越精簡反而越聽話">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U3</span>
+          <span class="eyebrow-text">單元 3｜拆包看懂 4 條規格與找碴實戰</span>
+        </div>
+        <h2 class="slide-title">瘦身 80% 前後對照：越精簡反而越聽話</h2>
+      </header>
+        <div class="slide-body">
+          <div class="compare-grid">
+            <div class="compare-card tone-bad">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">修改前：萬能神助手（1,591 字）</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">寫信、簡報、買東西什麼都包，誰都搶</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">5 份長篇範本全部硬塞在主檔裡</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">缺資料就亂猜，寄信前也不問人</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">混入私人筆記本名稱與私有工具名</span></span></li></ul>
+            </div>
+            <div class="compare-card tone-ok">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">修改後：ta-work-comms（302 字）</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">聚焦商務進度信與週報，寫明排他對象</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">長範本拆成 2 份 references 按需讀取</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">缺資訊一律標 [待補充]，只交草稿不擅寄</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">零個資、零私有工具名，跨平台皆可用</span></span></li></ul>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">20 / 40</span>
+      </footer>
+      </div></section><section class="slide is-dark" id="slide-21" data-page="21" data-unit="u4" data-layout="章節頁" aria-label="第 21 頁：單元 4：用架構師造出你的第 1 支技能">
+        <div class="slide-bg-dark section-layout">
+          <div class="section-watermark num" aria-hidden="true">04</div>
+          <div class="section-content">
+            <div class="section-badge num">UNIT 04｜75 MIN</div>
+            <h1 class="section-title">用架構師造技能與打包驗收</h1>
+            <div class="section-rule" aria-hidden="true"></div>
+            <p class="section-sub">單元 4：用架構師造出你的第 1 支技能</p>
+          </div>
+        </div></section><section class="slide" id="slide-22" data-page="22" data-unit="u4" data-layout="條列" aria-label="第 22 頁：選題 ＋ 雙軌任選：直接改裝範本 或 架構師協作">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U4</span>
+          <span class="eyebrow-text">單元 4｜用架構師造出你的第 1 支技能</span>
+        </div>
+        <h2 class="slide-title">選題 ＋ 雙軌任選：直接改裝範本 或 架構師協作</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">推薦職場題：</span><span class="bullet-body">週報整理、會議待辦、照公司規範回信、報價檢核</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">先定架構：</span><span class="bullet-body">獨立技能（吃當次素材）vs 搭 ta-core（連 Gemini Notebook）</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">路徑 A 改裝法：</span><span class="bullet-body">複製講義 270 字成熟範本，改 4 處直接成專屬版</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">路徑 B 協作法：</span><span class="bullet-body">同時主動呼叫 ta-core ＋架構師，兩輪產出草稿</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">22 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-23" data-page="23" data-unit="u4" data-layout="流程步驟" aria-label="第 23 頁：路徑 B 實作：與 `ta-work-skillarchitect` 協作 5 步">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U4</span>
+          <span class="eyebrow-text">單元 4｜用架構師造出你的第 1 支技能</span>
+        </div>
+        <h2 class="slide-title">路徑 B 實作：與 <code class="inline-code">ta-work-skillarchitect</code> 協作 5 步</h2>
+      </header>
+        <div class="slide-body"><div class="steps-grid steps-n5">
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">01</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">切換開關</h3>
+                <p class="step-desc">僅開 ta-core ＋架構師，開新對話同時主動呼叫兩支</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">02</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">對焦需求</h3>
+                <p class="step-desc">說出高頻任務、獨立或依賴類型與 2 個最怕痛點</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">03</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">確認規格</h3>
+                <p class="step-desc">先審 name、觸發排他條件、固定輸出與 references</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">04</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">產檔實算</h3>
+                <p class="step-desc">生成主檔與抽屜檔，貼 Word/Docs 實算正文 ≤ 500 字</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">05</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">存檔打包</h3>
+                <p class="step-desc">依純文字防呆存檔、進門全選壓縮並上傳驗收</p>
+              </div></div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">23 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-24" data-page="24" data-unit="u4" data-layout="單一重點" aria-label="第 24 頁：直接照抄改括號：單元 4 第一句起手指令">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U4</span>
+          <span class="eyebrow-text">單元 4｜用架構師造出你的第 1 支技能</span>
+        </div>
+        <h2 class="slide-title">直接照抄改括號：單元 4 第一句起手指令</h2>
+      </header>
+        <div class="slide-body">
+          <div class="focus-wrap">
+            <blockquote class="focus-quote">「我想設計一支處理【週報整理】的技能，最怕格式亂跑與瞎編數字。」</blockquote>
+            <div class="focus-supp">
+              <span class="focus-supp-tag">實戰補充</span>
+              <p>文末務必加上：「請先照你的流程跟我確認需求與命名，不要一次直接跳到定稿。」</p>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">24 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-25" data-page="25" data-unit="u4" data-layout="圖文" aria-label="第 25 頁：打包 `.zip` 根層防呆：進門全選再打包！">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U4</span>
+          <span class="eyebrow-text">單元 4｜用架構師造出你的第 1 支技能</span>
+        </div>
+        <h2 class="slide-title">打包 <code class="inline-code">.zip</code> 根層防呆：進門全選再打包！</h2>
+      </header>
+        <div class="slide-body">
+          <div class="text-visual-grid">
+            <ul class="tv-list"><li class="tv-item"><span class="tv-num num">01</span><div class="tv-text"><span class="bullet-lead">✅ 正確：</span><span class="bullet-body">進資料夾內全選主檔與附屬夾再壓縮</span></div></li><li class="tv-item"><span class="tv-num num">02</span><div class="tv-text"><span class="bullet-lead">❌ 錯誤：</span><span class="bullet-body">在外層資料夾按右鍵壓縮，會多包一層讀不到</span></div></li><li class="tv-item"><span class="tv-num num">03</span><div class="tv-text"><span class="bullet-body">壓縮後把檔名改成與 YAML name 完全一致</span></div></li><li class="tv-item"><span class="tv-num num">04</span><div class="tv-text"><span class="bullet-lead">口訣：</span><span class="bullet-body">進門全選再打包，門牌 SKILL.md 站最前面</span></div></li></ul>
+            <div class="tv-visual-frame" data-image-spec="佔位框（建議內容：左右對照樹狀圖——左側綠色打勾 `my-skill.zip` 根層直接見 `SKILL.md` 與 `references/`；右側紅色打叉 `my-skill.zip` 多包一層 `my-skill/`；來源：待提供）">
+              <!-- 可依需求替換為 <img src="..." alt="..."> -->
+              <svg class="slide-svg" viewBox="0 0 840 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="打包 .zip 根層防呆左右對照圖：左側正確根層直接見 SKILL.md 與 references，右側錯誤多包一層資料夾">
+  <defs>
+    <filter id="s25-shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1F1D1A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="840" height="600" rx="20" fill="#F2EBE0"/>
+
+  <!-- Left Card: Correct -->
+  <g filter="url(#s25-shadow)">
+    <rect x="24" y="24" width="386" height="552" rx="16" fill="#FFFFFF" stroke="#1F6A48" stroke-width="2.5"/>
+  </g>
+  <path d="M24 40 C24 31 31 24 40 24 L394 24 C403 24 410 31 410 40 L410 92 L24 92 Z" fill="#1F6A48"/>
+  <circle cx="58" cy="58" r="15" fill="#FFFFFF"/>
+  <path d="M51 58 L56 63 L66 52" fill="none" stroke="#1F6A48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="86" y="66" fill="#FFFFFF" font-size="24" font-weight="700">正確：根層直接見門牌</text>
+
+  <!-- Left Tree -->
+  <rect x="46" y="114" width="342" height="54" rx="10" fill="#ECF7F1" stroke="#B7DBC8" stroke-width="1.5"/>
+  <text x="66" y="148" fill="#1F6A48" font-size="22" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">my-skill.zip</text>
+  <text x="260" y="147" fill="#1F6A48" font-size="17" font-weight="700">（點開第一眼）</text>
+
+  <path d="M78 168 L78 308" stroke="#1F6A48" stroke-width="3"/>
+  <path d="M78 214 L112 214" stroke="#1F6A48" stroke-width="3"/>
+  <path d="M78 308 L112 308" stroke="#1F6A48" stroke-width="3"/>
+
+  <rect x="116" y="184" width="272" height="62" rx="10" fill="#FFFDF9" stroke="#1F6A48" stroke-width="2"/>
+  <text x="134" y="213" fill="#1F1D1A" font-size="21" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">SKILL.md</text>
+  <text x="134" y="237" fill="#1F6A48" font-size="17" font-weight="700">門牌站最前面，平台秒讀！</text>
+
+  <rect x="116" y="274" width="272" height="64" rx="10" fill="#F8F4EC" stroke="#DED4C5" stroke-width="1.5"/>
+  <text x="134" y="303" fill="#1F1D1A" font-size="21" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">references/</text>
+  <text x="134" y="328" fill="#575048" font-size="17">抽屜參考檔並排在同層</text>
+
+  <!-- Left Action Step Box -->
+  <rect x="46" y="372" width="342" height="178" rx="12" fill="#ECF7F1" stroke="#B7DBC8" stroke-width="1.5"/>
+  <text x="66" y="406" fill="#1F6A48" font-size="20" font-weight="700">標準打包 3 步驟</text>
+  <text x="66" y="442" fill="#1F1D1A" font-size="20">1. 點進資料夾裡面</text>
+  <text x="66" y="476" fill="#1F1D1A" font-size="20">2. 全選 SKILL.md ＋ references</text>
+  <text x="66" y="510" fill="#1F1D1A" font-size="20">3. 右鍵壓縮 → 改名為 my-skill.zip</text>
+
+  <!-- Right Card: Wrong -->
+  <g filter="url(#s25-shadow)">
+    <rect x="430" y="24" width="386" height="552" rx="16" fill="#FFFFFF" stroke="#9E3426" stroke-width="2.5"/>
+  </g>
+  <path d="M430 40 C430 31 437 24 446 24 L800 24 C809 24 816 31 816 40 L816 92 L430 92 Z" fill="#9E3426"/>
+  <circle cx="464" cy="58" r="15" fill="#FFFFFF"/>
+  <path d="M458 52 L470 64 M470 52 L458 64" stroke="#9E3426" stroke-width="3" stroke-linecap="round"/>
+  <text x="492" y="66" fill="#FFFFFF" font-size="24" font-weight="700">錯誤：多包一層資料夾</text>
+
+  <!-- Right Tree -->
+  <rect x="452" y="114" width="342" height="54" rx="10" fill="#FDF1EF" stroke="#E5C5C0" stroke-width="1.5"/>
+  <text x="472" y="148" fill="#9E3426" font-size="22" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">my-skill.zip</text>
+
+  <path d="M484 168 L484 214 L512 214" fill="none" stroke="#9E3426" stroke-width="3"/>
+
+  <!-- Nested Trap Folder -->
+  <rect x="516" y="184" width="278" height="196" rx="12" fill="#FDF1EF" stroke="#9E3426" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="534" y="216" fill="#9E3426" font-size="21" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">my-skill/</text>
+  <text x="664" y="216" fill="#9E3426" font-size="17" font-weight="700">← 多了這層！</text>
+
+  <path d="M546 228 L546 336" stroke="#C58B84" stroke-width="2.5"/>
+  <path d="M546 268 L572 268" stroke="#C58B84" stroke-width="2.5"/>
+  <path d="M546 336 L572 336" stroke="#C58B84" stroke-width="2.5"/>
+
+  <rect x="576" y="242" width="200" height="52" rx="8" fill="#FFFFFF" stroke="#E5C5C0" stroke-width="1.5"/>
+  <text x="592" y="274" fill="#8B7E77" font-size="19" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">SKILL.md</text>
+  <text x="706" y="274" fill="#9E3426" font-size="16" font-weight="700">讀不到</text>
+
+  <rect x="576" y="310" width="200" height="52" rx="8" fill="#FFFFFF" stroke="#E5C5C0" stroke-width="1.5"/>
+  <text x="592" y="342" fill="#8B7E77" font-size="19" font-weight="700" font-family="SF Mono, Menlo, Consolas, monospace">references/</text>
+
+  <!-- Right Failure Box -->
+  <rect x="452" y="406" width="342" height="144" rx="12" fill="#FDF1EF" stroke="#E5C5C0" stroke-width="1.5"/>
+  <text x="472" y="440" fill="#9E3426" font-size="20" font-weight="700">常見地雷動作</text>
+  <text x="472" y="476" fill="#575048" font-size="19">直接在外層資料夾按右鍵壓縮</text>
+  <text x="472" y="510" fill="#9E3426" font-size="19" font-weight="700">→ 系統回報「找不到 SKILL.md」</text>
+</svg>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">25 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-26" data-page="26" data-unit="u4" data-layout="條列" aria-label="第 26 頁：存檔避坑 ＋ 上傳前 5 項最終檢查表">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U4</span>
+          <span class="eyebrow-text">單元 4｜用架構師造出你的第 1 支技能</span>
+        </div>
+        <h2 class="slide-title">存檔避坑 ＋ 上傳前 5 項最終檢查表</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">純文字避坑：</span><span class="bullet-body">Windows 避 .md.txt；Mac 先按製作純文字避 .rtf</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">根層檢查：</span><span class="bullet-body">點開 .zip 第一眼即見 SKILL.md，沒多包一層資料夾</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">門牌檢查：</span><span class="bullet-body">name 小寫英數連字號與 .zip 一致，--- 成對有半形空格</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">實算與排他：</span><span class="bullet-body">用字數工具實算正文 ≤ 500 字，description 含排他條件</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">26 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-27" data-page="27" data-unit="u4" data-layout="條列" aria-label="第 27 頁：上傳後必跑：「3 題最小驗收法」＋ 改版回歸測試">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U4</span>
+          <span class="eyebrow-text">單元 4｜用架構師造出你的第 1 支技能</span>
+        </div>
+        <h2 class="slide-title">上傳後必跑：「3 題最小驗收法」＋ 改版回歸測試</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">切換開關：</span><span class="bullet-body">關架構師開新對話；獨立單開新技能，依賴搭 ta-core</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">第 1–2 題（主動呼叫）：</span><span class="bullet-body">測正向固定格式＋缺資料標待補充不代寄</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">第 3 題（不主動呼叫）：</span><span class="bullet-body">問無關生活題（拉麵），測背景被動不搶答</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">改版回歸驗證：</span><span class="bullet-body">每次微調重傳必跑「新情境達標＋原情境沒改壞」</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">27 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-28" data-page="28" data-unit="u4" data-layout="條列" aria-label="第 28 頁：單元 4 現場卡關 30 秒快速自救">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U4</span>
+          <span class="eyebrow-text">單元 4｜用架構師造出你的第 1 支技能</span>
+        </div>
+        <h2 class="slide-title">單元 4 現場卡關 30 秒快速自救</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n3">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">找不到 SKILL.md</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">重壓一次，確認進資料夾全選而非壓外層</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">沒照格式</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">開新對話重試，查 --- 成對與 ta-core 有開</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">AI 答非所問亂搶答</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">關掉無關技能，只留當下要測的 1–2 支</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">28 / 40</span>
+      </footer>
+      </div></section><section class="slide is-dark" id="slide-29" data-page="29" data-unit="u5" data-layout="章節頁" aria-label="第 29 頁：單元 5：關掉輔助技能，徒手 4 輪造技能">
+        <div class="slide-bg-dark section-layout">
+          <div class="section-watermark num" aria-hidden="true">05</div>
+          <div class="section-content">
+            <div class="section-badge num">UNIT 05｜45 MIN</div>
+            <h1 class="section-title">徒手 4 輪造技能實戰</h1>
+            <div class="section-rule" aria-hidden="true"></div>
+            <p class="section-sub">單元 5：關掉輔助技能，徒手 4 輪造技能</p>
+          </div>
+        </div></section><section class="slide" id="slide-30" data-page="30" data-unit="u5" data-layout="單一重點" aria-label="第 30 頁：工具會換，4 輪提問結構永遠帶得走">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U5</span>
+          <span class="eyebrow-text">單元 5｜關掉輔助技能，徒手 4 輪造技能</span>
+        </div>
+        <h2 class="slide-title">工具會換，4 輪提問結構永遠帶得走</h2>
+      </header>
+        <div class="slide-body">
+          <div class="focus-wrap">
+            <blockquote class="focus-quote">別用一句話叫 AI「幫我寫完整技能」，那一定會生出萬能怪物。</blockquote>
+            <div class="focus-supp">
+              <span class="focus-supp-tag">實戰補充</span>
+              <p>把對話拆成 4 輪確認，就算明天在公司只能用 ChatGPT 或 Claude，15 分鐘一樣能徒手生出合規技能。</p>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">30 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-31" data-page="31" data-unit="u5" data-layout="流程步驟" aria-label="第 31 頁：徒手 4 輪造技能對話卡（照抄貼給任何 AI）">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U5</span>
+          <span class="eyebrow-text">單元 5｜關掉輔助技能，徒手 4 輪造技能</span>
+        </div>
+        <h2 class="slide-title">徒手 4 輪造技能對話卡（照抄貼給任何 AI）</h2>
+      </header>
+        <div class="slide-body"><div class="steps-grid steps-n4">
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">01</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">第 1 輪鎖邊界</h3>
+                <p class="step-desc">先列只做 3 事、不做 3 事與固定輸出結構</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">02</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">第 2 輪寫瘦骨架</h3>
+                <p class="step-desc">產出小寫命名、含排他且 ≤ 500 字主檔</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">03</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">第 3 輪補抽屜</h3>
+                <p class="step-desc">逐一寫出 references，清個資與私有工具</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">04</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">第 4 輪黑臉審查</h3>
+                <p class="step-desc">請 AI 自查字數與搶答，並出 3 題驗收題</p>
+              </div></div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">31 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-32" data-page="32" data-unit="u5" data-layout="條列" aria-label="第 32 頁：20 分鐘徒手實作：零輔助生出第 2 支技能草稿">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U5</span>
+          <span class="eyebrow-text">單元 5｜關掉輔助技能，徒手 4 輪造技能</span>
+        </div>
+        <h2 class="slide-title">20 分鐘徒手實作：零輔助生出第 2 支技能草稿</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">環境要求：</span><span class="bullet-body">確認所有技能皆已關閉，在全新空白對話執行</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">輕量選題：</span><span class="bullet-body">長英文信 3 行摘要、部門活動公告、或客訴安撫草稿</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">操作節奏：</span><span class="bullet-body">依序複製速查卡第 1–4 輪提示，確認完再貼下一輪</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">完成標準：</span><span class="bullet-body">拿到第 2 支合規草稿，外加 AI 幫出的 3 題驗收題</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">32 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-33" data-page="33" data-unit="u5" data-layout="條列" aria-label="第 33 頁：帶走「自己修、自己調」三層診斷地圖">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U5</span>
+          <span class="eyebrow-text">單元 5｜關掉輔助技能，徒手 4 輪造技能</span>
+        </div>
+        <h2 class="slide-title">帶走「自己修、自己調」三層診斷地圖</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">查不到最新資料或過期規定</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">更新 Gemini Notebook（資料層）</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">格式跑掉、瞎編或背景搶答</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">收緊 SKILL.md 並實算 ≤ 500 字</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">語氣不夠像你或少特例範本</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">只補改 references/ 抽屜檔</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">沒照格式跑</span><span class="bullet-arrow" aria-hidden="true"> → </span><span class="bullet-body">先檢查開新對話與介面點選 / @ 主動呼叫</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">33 / 40</span>
+      </footer>
+      </div></section><section class="slide is-dark" id="slide-34" data-page="34" data-unit="u6" data-layout="章節頁" aria-label="第 34 頁：單元 6：跨平台搬家與 12 支禮包開箱">
+        <div class="slide-bg-dark section-layout">
+          <div class="section-watermark num" aria-hidden="true">06</div>
+          <div class="section-content">
+            <div class="section-badge num">UNIT 06｜45 MIN</div>
+            <h1 class="section-title">跨平台搬家與禮包開箱</h1>
+            <div class="section-rule" aria-hidden="true"></div>
+            <p class="section-sub">單元 6：跨平台搬家與 12 支禮包開箱</p>
+          </div>
+        </div></section><section class="slide" id="slide-35" data-page="35" data-unit="u6" data-layout="流程步驟" aria-label="第 35 頁：搬家前三步清洗（3 分鐘讓技能不綁死平台）">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U6</span>
+          <span class="eyebrow-text">單元 6｜跨平台搬家與 12 支禮包開箱</span>
+        </div>
+        <h2 class="slide-title">搬家前三步清洗（3 分鐘讓技能不綁死平台）</h2>
+      </header>
+        <div class="slide-body"><div class="steps-grid steps-n3">
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">01</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">1. 清個資幽靈</h3>
+                <p class="step-desc">私人筆記本名換佔位符，刪不存在的技能名</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">02</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">2. 清私有工具</h3>
+                <p class="step-desc">通用技能刪單一平台工具名；強依賴明註環境</p>
+              </div>
+              <div class="step-card">
+                <div class="step-top">
+                  <span class="step-index num">03</span>
+                  <div class="step-line" aria-hidden="true"></div>
+                </div>
+                <h3 class="step-head">3. 檢瘦身根層</h3>
+                <p class="step-desc">確認主檔 ≤ 500 字、長檔入抽屜、檔在根層</p>
+              </div></div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">35 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-36" data-page="36" data-unit="u6" data-layout="條列" aria-label="第 36 頁：一份純文字技能，搬到 4 種平台怎麼放？">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U6</span>
+          <span class="eyebrow-text">單元 6｜跨平台搬家與 12 支禮包開箱</span>
+        </div>
+        <h2 class="slide-title">一份純文字技能，搬到 4 種平台怎麼放？</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">Gemini：</span><span class="bullet-body">SKILL.md 放 .zip 最外層上傳，對話統一主動呼叫</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">Claude：</span><span class="bullet-body">放專案知識或 Skill 夾，無 Gen Slides 劫持適合跑三件套</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-lead">ChatGPT：</span><span class="bullet-body">正文去 YAML 貼指令，Knowledge 扁平路徑改直指檔名</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-lead">本機 Agent：</span><span class="bullet-body">同資料夾直接放入團隊共用（單一 GPT 跑三件套採兩階段交棒）</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">36 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-37" data-page="37" data-unit="u6" data-layout="數據重點" aria-label="第 37 頁：回家開箱 12 支課程包的最高紀律">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U6</span>
+          <span class="eyebrow-text">單元 6｜跨平台搬家與 12 支禮包開箱</span>
+        </div>
+        <h2 class="slide-title">回家開箱 12 支課程包的最高紀律</h2>
+      </header>
+        <div class="slide-body">
+          <div class="stat-grid">
+            <div class="stat-hero">
+              <div class="stat-value num">1–3</div>
+              <div class="stat-unit">支（日常建議常駐開啟上限）</div>
+            </div>
+            <div class="stat-detail">
+              <div class="stat-accent-line"></div>
+              <p class="stat-desc">切忌 12 支全開！平常留 ta-core＋ta-work（可選個人秘書），其餘用完即關</p>
+              <div class="stat-source">
+                <span class="source-tag">出處</span>
+                <span>03-學員單頁實戰速查卡.md｜第五節</span>
+              </div>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">37 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-38" data-page="38" data-unit="u6" data-layout="雙欄比較" aria-label="第 38 頁：策略 A：抗 Gen Slides 劫持與簡報包分工">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U6</span>
+          <span class="eyebrow-text">單元 6｜跨平台搬家與 12 支禮包開箱</span>
+        </div>
+        <h2 class="slide-title">策略 A：抗 Gen Slides 劫持與簡報包分工</h2>
+      </header>
+        <div class="slide-body">
+          <div class="compare-grid">
+            <div class="compare-card tone-primary">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">Gemini 唯一主力：ta-html-deck</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">單包獨立免搭 core，Canvas 即時預覽微調</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">只開本包、關三件套，介面點選 / @ 主動呼叫</span></span></li><li><span class="col-dot"></span><span><span class="bullet-lead">去禁詞：</span><span class="bullet-body">務必帶「HTML」，避打「簡報／PPT」</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">避開系統原生 Gen Slides 高權重工具劫持</span></span></li></ul>
+            </div>
+            <div class="compare-card tone-accent">
+              <div class="compare-bar"></div>
+              <h3 class="compare-title">跨平台與延伸燃料：ta-slides 三件套</h3>
+              <ul class="compare-list"><li><span class="col-dot"></span><span><span class="bullet-body">不建議於 Gemini 網頁端直接啟用</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">無劫持之 Claude / ChatGPT / 本機 Agent 專用</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">先定純文字逐頁規格，再轉單檔離線 HTML</span></span></li><li><span class="col-dot"></span><span><span class="bullet-body">可拆包作延伸造技能的 LLM 高品質養分燃料</span></span></li></ul>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">38 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-39" data-page="39" data-unit="u6" data-layout="條列" aria-label="第 39 頁：其餘 4 支 Gemini 主力課後禮包一句話開箱">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U6</span>
+          <span class="eyebrow-text">單元 6｜跨平台搬家與 12 支禮包開箱</span>
+        </div>
+        <h2 class="slide-title">其餘 4 支 Gemini 主力課後禮包一句話開箱</h2>
+      </header>
+        <div class="slide-body"><ul class="bullets-list bullets-n4">
+              <li class="bullet-card">
+                <span class="bullet-num num">01</span>
+                <div class="bullet-text"><span class="bullet-lead">ta-work（搭 core 常駐）：</span><span class="bullet-body">工作 SOP 查詢、專案分析與職務客製指南</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">02</span>
+                <div class="bullet-text"><span class="bullet-lead">ta-learning（搭 core 按需）：</span><span class="bullet-body">匯入 7 份講義變課後助教＋ /quiz 抽考</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">03</span>
+                <div class="bullet-text"><span class="bullet-body">personal-secretary（強依賴）：串郵件日曆雲端，未連線降級出草稿</span></div>
+              </li>
+              <li class="bullet-card">
+                <span class="bullet-num num">04</span>
+                <div class="bullet-text"><span class="bullet-body">match-my-writing-style（獨立）：繁中個人語氣卡仿寫，去 AI 官腔</span></div>
+              </li></ul></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">39 / 40</span>
+      </footer>
+      </div></section><section class="slide" id="slide-40" data-page="40" data-unit="u6" data-layout="結語" aria-label="第 40 頁：把今天的經驗變成明天省下的時間">
+      <div class="slide-bg-light interior-layout">
+        
+      <header class="slide-header">
+        <div class="slide-eyebrow">
+          <span class="eyebrow-tag num">U6</span>
+          <span class="eyebrow-text">單元 6｜跨平台搬家與 12 支禮包開箱</span>
+        </div>
+        <h2 class="slide-title">把今天的經驗變成明天省下的時間</h2>
+      </header>
+        <div class="slide-body">
+          <div class="closing-wrap">
+            <div class="closing-grid">
+            <div class="closing-card">
+              <span class="closing-num num">01</span>
+              <p class="closing-text">實算 ≤ 500 字、防瞎編、寫前預覽與主動呼叫是穩定根基</p>
+            </div>
+            <div class="closing-card">
+              <span class="closing-num num">02</span>
+              <p class="closing-text">打包永遠「進門全選」，上線必跑 3 題驗收＋改版回歸測試</p>
+            </div>
+            <div class="closing-card">
+              <span class="closing-num num">03</span>
+              <p class="closing-text">用徒手 4 輪卡、三層診斷與三步清洗，讓資產跨平台永遠帶走</p>
+            </div>
+            <div class="closing-card">
+              <span class="closing-num num">04</span>
+              <p class="closing-text">常駐留 1–3 支；Gemini 簡報唯一推 ta-html-deck 帶 HTML</p>
+            </div></div>
+            <div class="closing-cta">
+              <span class="cta-badge">課後行動路線</span>
+              <p class="cta-text">一階段上線第 1 支 → 二階段開箱微調 → 三階段建跨平台技能庫！</p>
+            </div>
+          </div></div>
+        
+      <footer class="slide-footer">
+        <span class="footer-brand">Gemini Skills 6 小時實戰工作坊</span>
+        <span class="footer-page num">40 / 40</span>
+      </footer>
+      </div></section>
+      <div class="deck-progress" aria-hidden="true">
+        <div class="deck-progress-fill" id="deck-progress-fill"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toc-backdrop" id="toc-backdrop" data-no-nav></div>
+  <aside class="toc-drawer" id="toc-drawer" data-no-nav aria-label="章節與逐頁目錄">
+    <div class="toc-head">
+      <div>
+        <h2>課堂簡報目錄（40 頁）</h2>
+        <small>v2（2026-12-09） · 點選任一頁立即跳轉</small>
+      </div>
+      <button type="button" class="toc-close" id="btn-toc-close" aria-label="關閉目錄">×</button>
+    </div>
+    <div class="toc-scroll" id="toc-scroll">
+      
+          <div class="toc-group">
+            <div class="toc-group-title">課程開場（第 1–3 頁）</div>
+            <div class="toc-group-list">
+            <button type="button" class="toc-item" data-jump="1">
+              <span class="toc-num num">01</span>
+              <span class="toc-title">Gemini Skills 6 小時實戰工作坊</span>
+              <span class="toc-tag">封面</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="2">
+              <span class="toc-num num">02</span>
+              <span class="toc-title">今天 6 小時你會親手帶走這 3 樣成品</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="3">
+              <span class="toc-num num">03</span>
+              <span class="toc-title">全日 6 小時實戰路線圖</span>
+              <span class="toc-tag">流程步驟</span>
+            </button></div>
+          </div>
+          <div class="toc-group">
+            <div class="toc-group-title">單元 1｜裸聊 vs 裝技能實測對照（第 4–6 頁）</div>
+            <div class="toc-group-list">
+            <button type="button" class="toc-item" data-jump="4">
+              <span class="toc-num num">04</span>
+              <span class="toc-title">單元 1：裸聊 vs 裝技能實測對照</span>
+              <span class="toc-tag">章節頁</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="5">
+              <span class="toc-num num">05</span>
+              <span class="toc-title">實測 1：給齊相同背景，裸聊 vs 裝技能差在哪？</span>
+              <span class="toc-tag">圖文</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="6">
+              <span class="toc-num num">06</span>
+              <span class="toc-title">每次重打提示詞 vs 裝上技能包</span>
+              <span class="toc-tag">雙欄比較</span>
+            </button></div>
+          </div>
+          <div class="toc-group">
+            <div class="toc-group-title">單元 2｜安裝主線包跑通「查→判→存」（第 7–13 頁）</div>
+            <div class="toc-group-list">
+            <button type="button" class="toc-item" data-jump="7">
+              <span class="toc-num num">07</span>
+              <span class="toc-title">單元 2：安裝主線包跑通「查→判→存」</span>
+              <span class="toc-tag">章節頁</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="8">
+              <span class="toc-num num">08</span>
+              <span class="toc-title">安裝與呼叫紀律：只開 2 支 ＋ 統一主動呼叫</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="9">
+              <span class="toc-num num">09</span>
+              <span class="toc-title">10 分鐘環境就位：裝包＋掛載 Gemini Notebook</span>
+              <span class="toc-tag">流程步驟</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="10">
+              <span class="toc-num num">10</span>
+              <span class="toc-title">Gemini Notebook 5 區塊骨架（含 <code class="inline-code">00_INDEX</code> 規約）</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="11">
+              <span class="toc-num num">11</span>
+              <span class="toc-title">現場實測 1 與 2：防盲買＋揪出隱性續費</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="12">
+              <span class="toc-num num">12</span>
+              <span class="toc-title">測試 3A：故意問「筆記本沒寫的事」防瞎編</span>
+              <span class="toc-tag">雙欄比較</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="13">
+              <span class="toc-num num">13</span>
+              <span class="toc-title">測試 3B：唯讀邊界下 100% 跑通的「查 → 判 → 存」</span>
+              <span class="toc-tag">流程步驟</span>
+            </button></div>
+          </div>
+          <div class="toc-group">
+            <div class="toc-group-title">單元 3｜拆包看懂 4 條規格與找碴實戰（第 14–20 頁）</div>
+            <div class="toc-group-list">
+            <button type="button" class="toc-item" data-jump="14">
+              <span class="toc-num num">14</span>
+              <span class="toc-title">單元 3：拆包看懂 4 條規格與找碴實戰</span>
+              <span class="toc-tag">章節頁</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="15">
+              <span class="toc-num num">15</span>
+              <span class="toc-title">點開 <code class="inline-code">.zip</code> 原來長這樣：沒有半行程式碼！</span>
+              <span class="toc-tag">圖文</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="16">
+              <span class="toc-num num">16</span>
+              <span class="toc-title">零程式也能背下來的「好技能 4 條基本規格」</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="17">
+              <span class="toc-num num">17</span>
+              <span class="toc-title">為什麼主檔正文要控制在 500 中文字內？</span>
+              <span class="toc-tag">數據重點</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="18">
+              <span class="toc-num num">18</span>
+              <span class="toc-title">15 分鐘找碴挑戰：幫「萬能神助手」抓地雷</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="19">
+              <span class="toc-num num">19</span>
+              <span class="toc-title">8 大地雷完整揭曉：每一條都是真實踩雷坑</span>
+              <span class="toc-tag">雙欄比較</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="20">
+              <span class="toc-num num">20</span>
+              <span class="toc-title">瘦身 80% 前後對照：越精簡反而越聽話</span>
+              <span class="toc-tag">雙欄比較</span>
+            </button></div>
+          </div>
+          <div class="toc-group">
+            <div class="toc-group-title">單元 4｜用架構師造出你的第 1 支技能（第 21–28 頁）</div>
+            <div class="toc-group-list">
+            <button type="button" class="toc-item" data-jump="21">
+              <span class="toc-num num">21</span>
+              <span class="toc-title">單元 4：用架構師造出你的第 1 支技能</span>
+              <span class="toc-tag">章節頁</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="22">
+              <span class="toc-num num">22</span>
+              <span class="toc-title">選題 ＋ 雙軌任選：直接改裝範本 或 架構師協作</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="23">
+              <span class="toc-num num">23</span>
+              <span class="toc-title">路徑 B 實作：與 <code class="inline-code">ta-work-skillarchitect</code> 協作 5 步</span>
+              <span class="toc-tag">流程步驟</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="24">
+              <span class="toc-num num">24</span>
+              <span class="toc-title">直接照抄改括號：單元 4 第一句起手指令</span>
+              <span class="toc-tag">單一重點</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="25">
+              <span class="toc-num num">25</span>
+              <span class="toc-title">打包 <code class="inline-code">.zip</code> 根層防呆：進門全選再打包！</span>
+              <span class="toc-tag">圖文</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="26">
+              <span class="toc-num num">26</span>
+              <span class="toc-title">存檔避坑 ＋ 上傳前 5 項最終檢查表</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="27">
+              <span class="toc-num num">27</span>
+              <span class="toc-title">上傳後必跑：「3 題最小驗收法」＋ 改版回歸測試</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="28">
+              <span class="toc-num num">28</span>
+              <span class="toc-title">單元 4 現場卡關 30 秒快速自救</span>
+              <span class="toc-tag">條列</span>
+            </button></div>
+          </div>
+          <div class="toc-group">
+            <div class="toc-group-title">單元 5｜關掉輔助技能，徒手 4 輪造技能（第 29–33 頁）</div>
+            <div class="toc-group-list">
+            <button type="button" class="toc-item" data-jump="29">
+              <span class="toc-num num">29</span>
+              <span class="toc-title">單元 5：關掉輔助技能，徒手 4 輪造技能</span>
+              <span class="toc-tag">章節頁</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="30">
+              <span class="toc-num num">30</span>
+              <span class="toc-title">工具會換，4 輪提問結構永遠帶得走</span>
+              <span class="toc-tag">單一重點</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="31">
+              <span class="toc-num num">31</span>
+              <span class="toc-title">徒手 4 輪造技能對話卡（照抄貼給任何 AI）</span>
+              <span class="toc-tag">流程步驟</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="32">
+              <span class="toc-num num">32</span>
+              <span class="toc-title">20 分鐘徒手實作：零輔助生出第 2 支技能草稿</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="33">
+              <span class="toc-num num">33</span>
+              <span class="toc-title">帶走「自己修、自己調」三層診斷地圖</span>
+              <span class="toc-tag">條列</span>
+            </button></div>
+          </div>
+          <div class="toc-group">
+            <div class="toc-group-title">單元 6｜跨平台搬家與 12 支禮包開箱（第 34–40 頁）</div>
+            <div class="toc-group-list">
+            <button type="button" class="toc-item" data-jump="34">
+              <span class="toc-num num">34</span>
+              <span class="toc-title">單元 6：跨平台搬家與 12 支禮包開箱</span>
+              <span class="toc-tag">章節頁</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="35">
+              <span class="toc-num num">35</span>
+              <span class="toc-title">搬家前三步清洗（3 分鐘讓技能不綁死平台）</span>
+              <span class="toc-tag">流程步驟</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="36">
+              <span class="toc-num num">36</span>
+              <span class="toc-title">一份純文字技能，搬到 4 種平台怎麼放？</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="37">
+              <span class="toc-num num">37</span>
+              <span class="toc-title">回家開箱 12 支課程包的最高紀律</span>
+              <span class="toc-tag">數據重點</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="38">
+              <span class="toc-num num">38</span>
+              <span class="toc-title">策略 A：抗 Gen Slides 劫持與簡報包分工</span>
+              <span class="toc-tag">雙欄比較</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="39">
+              <span class="toc-num num">39</span>
+              <span class="toc-title">其餘 4 支 Gemini 主力課後禮包一句話開箱</span>
+              <span class="toc-tag">條列</span>
+            </button>
+            <button type="button" class="toc-item" data-jump="40">
+              <span class="toc-num num">40</span>
+              <span class="toc-title">把今天的經驗變成明天省下的時間</span>
+              <span class="toc-tag">結語</span>
+            </button></div>
+          </div>
+    </div>
+  </aside>
+
+  <div class="help-modal" id="help-modal" data-no-nav role="dialog" aria-modal="true" aria-label="操作與快捷鍵說明">
+    <div class="help-card">
+      <h3>
+        <span>課堂簡報操作與快捷鍵</span>
+        <button type="button" class="toc-close" id="btn-help-close" style="background:var(--surface-warm);color:var(--ink-1);">×</button>
+      </h3>
+      <ul class="help-list">
+        <li><span>下一頁</span><span><kbd>→</kbd> <kbd>Space</kbd></span></li>
+        <li><span>上一頁</span><span><kbd>←</kbd> <kbd>↑</kbd></span></li>
+        <li><span>首頁／末頁</span><span><kbd>Home</kbd> <kbd>End</kbd></span></li>
+        <li><span>章節目錄</span><span><kbd>M</kbd></span></li>
+        <li><span>切換全螢幕</span><span><kbd>F</kbd></span></li>
+        <li><span>關閉視窗／目錄</span><span><kbd>Esc</kbd></span></li>
+      </ul>
+      <p class="help-tip">
+        提示：亦支援點擊畫面右半／左半換頁（反白複製文字時不會誤翻頁）、滑鼠滾輪／觸控板切換、觸控左右滑動與網址 <code>#頁碼</code> 直接定位；點左上角「← 學員講義」可隨時切回完整文字操作講義。
+      </p>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const TOTAL = 40;
+  let current = 1;
+  const body = document.body;
+  const stage = document.getElementById("deck-stage");
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const progressFill = document.getElementById("deck-progress-fill");
+  const dockCounter = document.getElementById("dock-counter");
+  const btnToc = document.getElementById("btn-toc");
+  const tocItems = Array.from(document.querySelectorAll(".toc-item"));
+
+  function clampPage(n) { return Math.max(1, Math.min(TOTAL, n)); }
+  function parseHashPage() {
+    const m = window.location.hash.match(/^#(\d+)$/);
+    return m ? clampPage(parseInt(m[1], 10)) : 1;
+  }
+  function updateScale() {
+    const availW = Math.max(320, window.innerWidth - 16);
+    const availH = Math.max(200, window.innerHeight - 16);
+    const scale = Math.min(availW / 1920, availH / 1080);
+    document.documentElement.style.setProperty("--slide-scale", scale.toFixed(5));
+  }
+  function goTo(page, opts = {}) {
+    current = clampPage(page);
+    slides.forEach((el, idx) => el.classList.toggle("is-active", idx + 1 === current));
+    dockCounter.textContent = String(current).padStart(2, "0") + " / " + TOTAL;
+    progressFill.style.width = ((current / TOTAL) * 100).toFixed(2) + "%";
+    tocItems.forEach((btn) => btn.classList.toggle("is-current", Number(btn.dataset.jump) === current));
+    if (!opts.skipHash) {
+      try { history.replaceState(null, "", "#" + current); } catch (_) {}
+    }
+  }
+  function toggleToc(force) {
+    const next = typeof force === "boolean" ? force : !body.classList.contains("toc-open");
+    body.classList.toggle("toc-open", next);
+    btnToc.classList.toggle("is-on", next);
+    if (next) document.querySelector(".toc-item.is-current")?.scrollIntoView({ block: "nearest" });
+  }
+  function toggleHelp(force) {
+    const next = typeof force === "boolean" ? force : !body.classList.contains("help-open");
+    body.classList.toggle("help-open", next);
+  }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  }
+
+  document.getElementById("btn-prev").addEventListener("click", () => goTo(current - 1));
+  document.getElementById("btn-next").addEventListener("click", () => goTo(current + 1));
+  btnToc.addEventListener("click", () => toggleToc());
+  document.getElementById("btn-toc-close").addEventListener("click", () => toggleToc(false));
+  document.getElementById("toc-backdrop").addEventListener("click", () => toggleToc(false));
+  document.getElementById("btn-fs").addEventListener("click", toggleFullscreen);
+  document.getElementById("btn-help").addEventListener("click", () => toggleHelp());
+  document.getElementById("btn-help-close").addEventListener("click", () => toggleHelp(false));
+  document.getElementById("help-modal").addEventListener("click", (ev) => {
+    if (ev.target.id === "help-modal") toggleHelp(false);
+  });
+  tocItems.forEach((btn) => btn.addEventListener("click", () => { goTo(Number(btn.dataset.jump)); toggleToc(false); }));
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const tag = (ev.target?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (ev.key === "Escape") {
+      if (body.classList.contains("help-open")) { toggleHelp(false); return; }
+      if (body.classList.contains("toc-open")) { toggleToc(false); return; }
+      return;
+    }
+    if (ev.key === "?" || ev.key === "h" || ev.key === "H") { ev.preventDefault(); toggleHelp(); return; }
+    if (ev.key === "m" || ev.key === "M") { ev.preventDefault(); toggleToc(); return; }
+    if (ev.key === "f" || ev.key === "F") { ev.preventDefault(); toggleFullscreen(); return; }
+    if (body.classList.contains("toc-open") || body.classList.contains("help-open")) return;
+    if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(ev.key)) { ev.preventDefault(); goTo(current + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(ev.key)) { ev.preventDefault(); goTo(current - 1); }
+    else if (ev.key === "Home") { ev.preventDefault(); goTo(1); }
+    else if (ev.key === "End") { ev.preventDefault(); goTo(TOTAL); }
+  });
+
+  let hadSel = false;
+  stage.addEventListener("mousedown", () => {
+    const s = window.getSelection();
+    hadSel = Boolean(s && s.toString().length > 0);
+  });
+  stage.addEventListener("click", (ev) => {
+    if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+    if (body.classList.contains("toc-open") || body.classList.contains("help-open")) return;
+    if (ev.target.closest("a, button, input, textarea, select, [data-no-nav]")) return;
+    const s = window.getSelection();
+    if (hadSel || (s && s.toString().length > 0)) return;
+    goTo(current + (ev.clientX >= window.innerWidth / 2 ? 1 : -1));
+  });
+
+  let wheelAcc = 0, wheelTimer = null, wheelLock = 0;
+  window.addEventListener("wheel", (ev) => {
+    if (ev.ctrlKey || body.classList.contains("toc-open") || body.classList.contains("help-open")) return;
+    if (ev.target.closest("#toc-drawer, [data-no-nav]")) return;
+    ev.preventDefault();
+    const now = Date.now();
+    if (now < wheelLock) return;
+    const d = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX;
+    wheelAcc += d;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { wheelAcc = 0; }, 160);
+    if (Math.abs(wheelAcc) >= 40) {
+      goTo(current + (wheelAcc > 0 ? 1 : -1));
+      wheelAcc = 0;
+      wheelLock = now + 420;
+    }
+  }, { passive: false });
+
+  let sx = 0, sy = 0, tracking = false;
+  stage.addEventListener("touchstart", (ev) => {
+    tracking = ev.touches.length === 1;
+    if (tracking) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }
+  }, { passive: true });
+  stage.addEventListener("touchend", (ev) => {
+    if (!tracking || ev.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = ev.changedTouches[0].clientX - sx;
+    const dy = ev.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) goTo(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  window.addEventListener("hashchange", () => goTo(parseHashPage(), { skipHash: true }));
+  window.addEventListener("resize", updateScale);
+  document.addEventListener("fullscreenchange", () => setTimeout(updateScale, 60));
+
+  goTo(parseHashPage(), { skipHash: true });
+  updateScale();
+})();
+</script>
+</body>
+</html>
