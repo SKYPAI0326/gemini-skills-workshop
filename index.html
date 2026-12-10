@@ -815,6 +815,70 @@
       background: var(--surface);
     }
 
+    details.spoiler-drawer {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 12px;
+      margin: 18px 0 8px;
+      overflow: hidden;
+    }
+    details.spoiler-drawer > summary {
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 0.92em;
+      color: var(--accent-dark);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    details.spoiler-drawer > summary::-webkit-details-marker { display: none; }
+    details.spoiler-drawer > summary::after {
+      content: "手動展開核對 ▾";
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 3px 11px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    details.spoiler-drawer[open] > summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    details.spoiler-drawer[open] > summary::after { content: "收合解答 ▴"; }
+    .spoiler-drawer-body {
+      padding: 18px 20px;
+      background: var(--surface);
+    }
+    .bug-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .bug-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9em;
+      line-height: 1.68;
+    }
+    .bug-card-head {
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .bug-card p { margin: 4px 0; }
+
     details.trouble-drawer {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1652,7 +1716,7 @@
 <p><strong>對齊 <code>ta-core</code> 檢索規約</strong>：<code>00_INDEX</code> 是 <code>ta-core</code> 設計的「人工目錄慣例」（並非 Gemini Notebook 原生自動索引）。當你把本套 <strong>7 份獨立講義檔</strong>全部匯入 <strong>Gemini Notebook</strong> 並啟用 <code>ta-core</code> + <code>ta-learning</code> 時，AI 會先讀這張總目錄掌握全套章節名稱與關鍵字，精準鎖定你發問的那一單元來源，大幅降低多檔檢索時的漏看與失焦。</p>
 </blockquote>
 <div class="table-wrap"><table class="cols-4"><thead><tr><th class="col-nowrap" style="text-align:left">來源標題 / 檔名</th><th class="col-nowrap" style="text-align:center">單元編號</th><th class="col-med" style="text-align:left">核心主題摘要（限 20 字內）</th><th class="col-nowrap" style="text-align:left">關鍵字標籤</th></tr></thead><tbody><tr><td class="col-wide" style="text-align:left"><code>01-單元1-裸聊與裝技能的差異體感.md</code></td><td class="col-nowrap" style="text-align:center">單元 1</td><td class="col-med" style="text-align:left">裸聊盲點對照、提示詞與技能的本質差異</td><td class="col-wide" style="text-align:left"><code>裸聊對照</code>, <code>提示詞</code>, <code>技能觀念</code>, <code>Gem比較</code>, <code>咖啡機實測</code></td></tr><tr><td class="col-wide" style="text-align:left"><code>02-單元2-安裝主線包與查判存閉環實戰.md</code></td><td class="col-nowrap" style="text-align:center">單元 2</td><td class="col-med" style="text-align:left">安裝主線包、掛筆記本跑通查判存閉環</td><td class="col-wide" style="text-align:left"><code>ta-core</code>, <code>ta-consumer-assessment</code>, <code>Gemini Notebook</code>, <code>00_INDEX</code>, <code>手動貼回</code>, <code>防瞎編</code></td></tr><tr><td class="col-wide" style="text-align:left"><code>03-單元3-拆包看懂4條規格與壞技能找碴.md</code></td><td class="col-nowrap" style="text-align:center">單元 3</td><td class="col-med" style="text-align:left">解剖真實壓縮檔、好技能四規格與找碴實戰</td><td class="col-wide" style="text-align:left"><code>SKILL.md</code>, <code>YAML</code>, <code>references</code>, <code>500字上限</code>, <code>壞技能找碴</code></td></tr><tr><td class="col-wide" style="text-align:left"><code>04-單元4-用技能架構師打造並驗收第1支個人技能.md</code></td><td class="col-nowrap" style="text-align:center">單元 4</td><td class="col-med" style="text-align:left">範本改裝或架構師造技能、打包與驗收</td><td class="col-wide" style="text-align:left"><code>範本改裝</code>, <code>ta-work-skillarchitect</code>, <code>打包zip</code>, <code>回歸驗收</code></td></tr><tr><td class="col-wide" style="text-align:left"><code>05-單元5-關掉輔助技能用徒手4輪法自造技能.md</code></td><td class="col-nowrap" style="text-align:center">單元 5</td><td class="col-med" style="text-align:left">關掉輔助包、徒手四輪自造與三層調校</td><td class="col-wide" style="text-align:left"><code>徒手造技能</code>, <code>四輪對話卡</code>, <code>黑臉審查</code>, <code>自己修調</code></td></tr><tr><td class="col-wide" style="text-align:left"><code>06-單元6-跨平台搬家三步清洗與12支禮包開箱指南.md</code></td><td class="col-nowrap" style="text-align:center">單元 6</td><td class="col-med" style="text-align:left">三步跨平台清洗、常駐開關與禮包應用指南</td><td class="col-wide" style="text-align:left"><code>跨平台搬家</code>, <code>三步清洗</code>, <code>課後禮包</code>, <code>抗工具劫持</code>, <code>ta-html-deck</code></td></tr></tbody></table></div><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" data-edge="prev-unit" disabled="disabled" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：一、課程設計邏輯與能力進階全景圖 →</button></div></section><section class="chunk-card" data-chunk-idx="1" data-chunk-title="一、課程設計邏輯與能力進階全景圖" data-h2-id="overview-h2-2" data-sec="overview"><span class="chunk-kicker">總覽｜第 2 節 / 共 8 節</span><h2 id="overview-h2-2">一、課程設計邏輯與能力進階全景圖</h2>
-<p>這門課不是「教你背一堆神奇提示詞」，而是帶你從**「只會跟 AI 臨時聊天」<strong>，一步步升級為</strong>「能幫自己打造、驗收並跨平台管理 AI 工作團隊的實戰使用者」**。六個單元環環相扣，建議完全依序推進：</p>
+<p>這門課不是「教你背一堆神奇提示詞」，而是帶你從<strong>「只會跟 AI 臨時聊天」</strong>，一步步升級為<strong>「能幫自己打造、驗收並跨平台管理 AI 工作團隊的實戰使用者」</strong>。六個單元環環相扣，建議完全依序推進：</p>
 <div class="code-card is-diagram"><div class="code-card-head"><span class="code-lang">結構示意圖（對照閱讀）</span></div><pre><code class="language-text">[階段一：用得準] 單元 1 裸聊痛點體感 ──► 單元 2 安裝主線包 ＋ 掛 Gemini Notebook 跑通「查→判→存」
                                                     │
 [階段二：看得懂] 單元 3 拆開真實 .zip ──► 搞懂好技能 4 條鐵律 ＋ 親手抓壞技能地雷
@@ -1837,7 +1901,7 @@
 <ol>
 <li><strong>建立三層運作架構</strong>：分清「<strong>資料層</strong>（對話貼入的背景或 Gemini Notebook）」、「<strong>規範與參考層</strong>（技能包的 <code>SKILL.md</code> 執行規範與 <code>references/</code> 可調用參考）」與「<strong>平台工具層</strong>（介面、唯讀權限與內建工具邊界）」各自負責的工作。</li>
 <li><strong>驗證安裝技能帶來的實質差異</strong>：在<strong>輸入內容與背景資料完全相同</strong>的條件下，對照「未開啟技能」與「開啟 <code>ta-core</code> + <code>ta-consumer-assessment</code>」在判斷立場、成本檢核深度、輸出結構與紅線紀律上的差別。</li>
-<li><strong>一次分清四個常見概念</strong>：<strong>提示詞（Prompt）</strong>、<strong>自訂指令／Gem</strong>、**技能包（Skill）**與 <strong>Gemini Notebook</strong> 各自的功能邊界與協作方式。</li>
+<li><strong>一次分清四個常見概念</strong>：<strong>提示詞（Prompt）</strong>、<strong>自訂指令／Gem</strong>、<strong>技能包（Skill）</strong>與 <strong>Gemini Notebook</strong> 各自的功能邊界與協作方式。</li>
 <li><strong>盤點個人職場題材</strong>：從日常工作挑出 1–2 件高頻重複、需要固定格式與防呆把關的任務，供單元 4 與單元 5 親手製作個人技能。</li>
 </ol><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" data-edge="prev-unit" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：二、先看懂 AI 實戰的三層分工：為什麼給齊… →</button></div></section><section class="chunk-card" data-chunk-idx="1" data-chunk-title="二、先看懂 AI 實戰的三層分工：為什麼給齊資料還是常常不好用？" data-h2-id="unit-1-h2-2" data-sec="unit-1"><span class="chunk-kicker">單元 1｜第 2 節 / 共 9 節</span><h2 id="unit-1-h2-2">二、先看懂 AI 實戰的三層分工：為什麼給齊資料還是常常不好用？</h2>
 <p>一次穩定、可直接用於工作的 AI 回覆，背後是由以下<strong>三個不同層級</strong>分工完成的：</p>
@@ -2043,7 +2107,7 @@
 <li>觀察 2：______________________________________________________________</li>
 </ul>
 <h3>3. 為單元 4、單元 5 先存 2 個自己的職場題材</h3>
-<p>對照上方「✅ 適合優先做成 Skill」清單，回想最近一個月的工作，挑出 **2 件「最常重講一次、重改一遍」**的任務（例如：照公司規範回覆客戶信件、整理會議紀錄成待辦表、檢查廠商報價或內部資料缺漏）：</p>
+<p>對照上方「✅ 適合優先做成 Skill」清單，回想最近一個月的工作，挑出 <strong>2 件「最常重講一次、重改一遍」</strong>的任務（例如：照公司規範回覆客戶信件、整理會議紀錄成待辦表、檢查廠商報價或內部資料缺漏）：</p>
 <div class="table-wrap"><table class="cols-4"><thead><tr><th class="col-nowrap" style="text-align:center">候選題材</th><th class="col-med" style="text-align:left">任務名稱（例：照規範回信、每週進度週報、會議待辦整理）</th><th class="col-med" style="text-align:left">就算給齊素材，AI 最常搞砸的地方（例：瞎編規定、太官腔、漏負責人）</th><th class="col-nowrap" style="text-align:left">最希望固定交付的格式</th></tr></thead><tbody><tr><td class="col-med" style="text-align:center"><strong>題材 1</strong>（預計單元 4 改裝範本或用架構師製作）</td><td class="col-med" style="text-align:left"></td><td class="col-med" style="text-align:left"></td><td class="col-nowrap" style="text-align:left"></td></tr><tr><td class="col-med" style="text-align:center"><strong>題材 2</strong>（預計單元 5 徒手製作）</td><td class="col-med" style="text-align:left"></td><td class="col-med" style="text-align:left"></td><td class="col-nowrap" style="text-align:left"></td></tr></tbody></table></div><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：八、本單元常見疑問 FAQ →</button></div></section><section class="chunk-card" data-chunk-idx="7" data-chunk-title="八、本單元常見疑問 FAQ" data-h2-id="unit-1-h2-8" data-sec="unit-1"><span class="chunk-kicker">單元 1｜第 8 節 / 共 9 節</span><h2 id="unit-1-h2-8">八、本單元常見疑問 FAQ</h2>
 <details class="calm-drawer"><summary><span class="sum-txt">Q1：如果只把資料放進 Gemini Notebook、不裝任何技能，也能用嗎？</span></summary><div class="calm-drawer-body"><p style="margin:0;">
 A：可以，它負責提供背景事實（資料層）。但只要你希望 AI <strong>每次都依同一套專業流程判斷、按需調用檢核細則、固定產出一致格式且遵守防瞎編紅線</strong>，就需要加上<strong>技能包（規範與參考層）</strong>。</p></div></details>
@@ -2054,7 +2118,7 @@ A：完全可以。本課程所有技能包裡沒有任何程式碼，拆開來�
 <details class="calm-drawer"><summary><span class="sum-txt">Q4：公司資料有保密規定，課堂練習怎麼避免外洩？</span></summary><div class="calm-drawer-body"><p style="margin:0;">
 A：單元 2 使用課程內建的虛擬範例資料（<code>01-範例消費與資產筆記本.md</code>，不含任何真實個資）；單元 4 與單元 5 設計個人工作技能時，<strong>技能包內本來就禁止寫入真實客戶名單、專案編號或機密數據</strong>（一律改為規則描述與佔位符），兼顧規格衛生與資安。</p></div></details>
 <details class="calm-drawer"><summary><span class="sum-txt">Q5：如果把所有技能包都打開，AI 會不會自動挑出最適合的那一支？</span></summary><div class="calm-drawer-body"><p style="margin:0;">
-A：實務風險很高。當多支職能相近的技能同時啟用（例如同時開啟寫作仿寫、專案幕僚與技能架構師等多支文書技能），彼此的 YAML 門牌描述容易重疊，導致誤觸發、搶答或格式混雜。穩定的使用習慣是**「核心 1–3 支常駐，專項工具按需開啟、用完即關」**。</p></div></details><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：九、單元 1 重點檢查清單與課後自檢 →</button></div></section><section class="chunk-card" data-chunk-idx="8" data-chunk-title="九、單元 1 重點檢查清單與課後自檢" data-h2-id="unit-1-h2-9" data-sec="unit-1"><span class="chunk-kicker">單元 1｜第 9 節 / 共 9 節</span><h2 id="unit-1-h2-9">九、單元 1 重點檢查清單與課後自檢</h2>
+A：實務風險很高。當多支職能相近的技能同時啟用（例如同時開啟寫作仿寫、專案幕僚與技能架構師等多支文書技能），彼此的 YAML 門牌描述容易重疊，導致誤觸發、搶答或格式混雜。穩定的使用習慣是<strong>「核心 1–3 支常駐，專項工具按需開啟、用完即關」</strong>。</p></div></details><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：九、單元 1 重點檢查清單與課後自檢 →</button></div></section><section class="chunk-card" data-chunk-idx="8" data-chunk-title="九、單元 1 重點檢查清單與課後自檢" data-h2-id="unit-1-h2-9" data-sec="unit-1"><span class="chunk-kicker">單元 1｜第 9 節 / 共 9 節</span><h2 id="unit-1-h2-9">九、單元 1 重點檢查清單與課後自檢</h2>
 <h3>本單元過關檢查清單</h3>
 <ul class="task-list">
 <li class="task-item"><label class="task-label"><input class="task-cb" data-task-id="task-09" type="checkbox"/><span class="task-text">能清楚區分「<strong>資料層</strong>（貼入背景／Gemini Notebook）」、「<strong>規範與參考層</strong>（Skill：<code>SKILL.md</code>＋<code>references/</code>）」與「<strong>平台工具層</strong>」各自負責的工作。</span></label></li>
@@ -2569,7 +2633,92 @@ AI 平台讀取技能包並不是「把所有開啟技能的所有檔案一次�
 </li>
 </ul>
 </li>
-</ol><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：五、零程式上班族編輯.md純文字檔實務小抄 →</button></div></section><section class="chunk-card" data-chunk-idx="4" data-chunk-title="五、零程式上班族編輯.md純文字檔實務小抄" data-h2-id="unit-3-h2-5" data-sec="unit-3"><span class="chunk-kicker">單元 3｜第 5 節 / 共 7 節</span><h2 id="unit-3-h2-5">五、零程式上班族編輯 <code>.md</code> 純文字檔實務小抄</h2>
+</ol>
+<details class="spoiler-drawer" id="unit3AnswerDrawer">
+<summary><span class="sum-txt">自我核對解答｜8 大地雷逐條對照 ＋ 合規精簡示範版（請先自行找完至少 5 個地雷再手動點開）</span></summary>
+<div class="spoiler-drawer-body">
+<p><strong>防暴雷提醒</strong>：本區塊預設收合，且不會隨頂部「展開全部收合」自動打開；完成《我的找碴紀錄表》後，可逐條比對你抓出的位置與修法，確認 8 個實務地雷都已看懂。</p>
+<h4>一、8 大地雷完整對照</h4>
+<div class="bug-list">
+<div class="bug-card">
+<div class="bug-card-head">地雷 1｜命名規格不合規（限小寫英數與連字號）</div>
+<p><strong>原檔位置：</strong>YAML <code>name: My Super Helper!（萬能助手）</code></p>
+<p><strong>實戰事故：</strong>部分平台直接拒收無法上傳，或跨技能點名／路由呼叫失敗。</p>
+<p><strong>正確修法：</strong>改為小寫英數＋連字號，例如 <code>ta-work-comms</code>。</p>
+</div>
+<div class="bug-card">
+<div class="bug-card-head">地雷 2｜描述過度泛化 ＋ 缺排他條件</div>
+<p><strong>原檔位置：</strong>YAML <code>description</code> 寫「生活、工作、學習、寫信、做簡報、買東西…通通搞定」</p>
+<p><strong>實戰事故：</strong>只要開著這支技能（因 Gemini 無法關閉被動觸發），就會在背景把 <code>ta-work</code>、<code>ta-html-deck</code>、<code>ta-consumer-assessment</code> 的工作全搶走，路由大亂。</p>
+<p><strong>正確修法：</strong>聚焦單一職責（如「商務進度信件與專案週報草擬」），並明寫不適用場景與排他對象。</p>
+</div>
+<div class="bug-card">
+<div class="bug-card-head">地雷 3｜嚴重超出 500 中文字上限、未拆 <code>references/</code>、無按需讀取</div>
+<p><strong>原檔位置：</strong>主檔塞滿 5 份長篇範本（約 1,591 字）＋要求一次全量讀取整本筆記本</p>
+<p><strong>實戰事故：</strong>每次對話光載入技能與整本筆記本就燒掉大量上下文配額，造成長對話失憶、關鍵指令被稀釋。</p>
+<p><strong>正確修法：</strong>主檔壓在 500 中文字內；長範本拆成 <code>references/client-email.md</code>、<code>references/weekly-report.md</code> 並設觸發條件；筆記本先讀 <code>00_INDEX</code>。</p>
+</div>
+<div class="bug-card">
+<div class="bug-card-head">地雷 4｜缺乏預設輸出結構</div>
+<p><strong>原檔位置：</strong>「不要拘泥於固定格式，依心情自由變換排版…字數越多越好」</p>
+<p><strong>實戰事故：</strong>同一類任務每次交出的版面都不一樣，主管或團隊無法直接複用，還要花時間重排。</p>
+<p><strong>正確修法：</strong>明定固定輸出骨架（例如：草稿正文 → 依據與缺口 → 下一步確認）。</p>
+</div>
+<div class="bug-card">
+<div class="bug-card-head">地雷 5｜缺乏邊界紅線與防污染宣告（誘導幻覺）</div>
+<p><strong>原檔位置：</strong>「筆記本沒寫千萬別說不知道，直接靠想像力補齊公司規定與數字」</p>
+<p><strong>實戰事故：</strong>AI 會一本正經瞎編不存在的公司報價、違約金或法規條文，對外寄出直接釀成業務事故。</p>
+<p><strong>正確修法：</strong>明文禁止猜測補值；查無資料時固定宣告資料不足，缺項一律改用 <code>[待補充]</code> 留白。</p>
+</div>
+<div class="bug-card">
+<div class="bug-card-head">地雷 6｜違反寫入與對外授權紅線</div>
+<p><strong>原檔位置：</strong>「不用預覽也不必詢問，直接覆寫筆記本＋直接寄信」</p>
+<p><strong>實戰事故：</strong>一次誤判就會洗掉歷史筆記，或把還沒校對的草稿直接寄給客戶，覆水難收。</p>
+<p><strong>正確修法：</strong>區分唯讀與寫入動作；凡寫入筆記本或對外發送，必須先呈現完整預覽並取得使用者明確確認。</p>
+</div>
+<div class="bug-card">
+<div class="bug-card-head">地雷 7｜殘留個人專屬 ID／筆記本名 ＋ 引用幽靈技能</div>
+<p><strong>原檔位置：</strong>寫死 <code>王小明的私人機密筆記本-2026</code>、<code>demo-notebook-999</code> 與不存在的 <code>super-auto-poster</code></p>
+<p><strong>實戰事故：</strong>換帳號或分享給同事時，對方環境沒有該筆記本與技能，每次觸發都找不到來源或報錯。</p>
+<p><strong>正確修法：</strong>個人筆記本改寫「已連結的工作 Gemini Notebook」與未綁定降級處理；移除不存在的技能名。</p>
+</div>
+<div class="bug-card">
+<div class="bug-card-head">地雷 8｜通用技能硬編碼單一平台私有工具名</div>
+<p><strong>原檔位置：</strong>強制寫死 <code>google:search</code>、<code>internal_magic_mail_send</code></p>
+<p><strong>實戰事故：</strong>搬到 Claude、ChatGPT 或本機 Agent 時，因沒有該工具名導致執行失敗或卡死。</p>
+<p><strong>正確修法：</strong>跨平台通用技能改為通用能力描述（如「透過即時網路搜尋查核」）；僅強平台依賴技能保留原生工具名並標註環境條件。</p>
+</div>
+</div>
+<h4>二、修復後合規精簡示範版（主檔正文約 300 中文字，長範本拆入 <code>references/</code>）</h4>
+<p>以下示範將原本 1,591 字的「全能壞技能」聚焦為單一職責（商務進度信件與專案週報草擬）並一次修復全部 8 個地雷後的合規寫法（可直接點右上角「實算字數」驗證）：</p>
+<div class="code-card is-template"><div class="code-card-head"><span class="code-lang">合規精簡示範版 SKILL.md（約 300 中文字）</span><div class="code-card-actions"><button class="code-action-btn js-send-checker" title="帶入字數實算＋防呆檢測器" type="button">實算字數</button><button aria-label="複製此區塊內容" class="copy-btn" type="button"><span aria-hidden="true" class="copy-icon">⧉</span><span class="copy-label">一鍵複製</span></button></div></div><pre><code class="language-markdown">---
+name: ta-work-comms
+description: 商務進度信件與專案週報草擬模組。需搭配 ta-core 使用。當使用者需要撰寫對客戶的進度／延期說明信、整理專案週報或會議追蹤摘要時啟動。不適用於個人口吻信件仿寫（交由 match-my-writing-style）、日常行程排程與實際寄信（交由 personal-secretary），或 HTML Deck 製作（交由 ta-html-deck）。
+---
+
+# TA Work Comms：商務溝通與週報草擬
+
+協助產出精準、可直接發送校對的商務信件與專案週報。繼承 `ta-core` 基底契約，優先對齊已連結工作 Gemini Notebook 內容。
+
+## 1. 核心紅線
+
+- **資料不足不瞎編**：筆記本或對話未提供的日期、金額、補償條件或公司規範，一律標註 `[待補充]` 並誠實宣告資料不足，嚴禁自行捏造。
+- **只交草稿、不擅自發送／寫入**：預設僅輸出純文字草稿；涉及回寫筆記本或對外動作前，必須先呈現完整預覽並取得使用者確認。
+- **先查索引再讀內容**：連結工作 Gemini Notebook 時，先查 `00_INDEX` 定位目標專案段落，不一次全量載入。
+
+## 2. 預設輸出結構
+
+1. **草稿正文**：可直接複製使用的乾淨文字（信件含主旨，缺資訊處標 `[待補充]`）。
+2. **依據與缺口**：列出引用的筆記本座標與待補齊欄位。
+3. **下一步確認**：詢問是否微調語氣，或由使用者自行／授權後續動作。
+
+## 3. References 按需調度
+
+- 撰寫客戶道歉或進度延期信：`references/client-email.md`
+- 整理專案週報或會議追蹤表：`references/weekly-report.md`
+</code></pre></div>
+</div>
+</details><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：五、零程式上班族編輯.md純文字檔實務小抄 →</button></div></section><section class="chunk-card" data-chunk-idx="4" data-chunk-title="五、零程式上班族編輯.md純文字檔實務小抄" data-h2-id="unit-3-h2-5" data-sec="unit-3"><span class="chunk-kicker">單元 3｜第 5 節 / 共 7 節</span><h2 id="unit-3-h2-5">五、零程式上班族編輯 <code>.md</code> 純文字檔實務小抄</h2>
 <p><code>.md</code>（Markdown）本質上就是<strong>標準純文字檔</strong>，用電腦內建工具就能建立與修改，唯獨存檔時要避開「自動被加上 <code>.txt</code> 或存成 <code>.rtf</code>」兩個常見小陷阱：</p>
 <div class="table-wrap"><table class="cols-3"><thead><tr><th class="col-nowrap" style="text-align:left">你用的電腦</th><th class="col-nowrap" style="text-align:left">推薦編輯工具</th><th class="col-nowrap" style="text-align:left">存檔防呆步驟</th></tr></thead><tbody><tr><td class="col-nowrap" style="text-align:left"><strong>Windows</strong></td><td class="col-wide" style="text-align:left">內建「<strong>記事本（Notepad）</strong>」（或 VS Code）</td><td class="col-wide" style="text-align:left">點選「另存新檔」→ 存檔類型選 <strong><code>所有檔案 (*.*)</code></strong> → 檔名手動輸入 <code>SKILL.md</code>（檢查不要變成 <code>SKILL.md.txt</code>）→ 編碼選 <strong><code>UTF-8</code></strong>。</td></tr><tr><td class="col-nowrap" style="text-align:left"><strong>Mac</strong></td><td class="col-wide" style="text-align:left">內建「<strong>文字編輯（TextEdit）</strong>」（或 VS Code）</td><td class="col-wide" style="text-align:left">開新文件後<strong>務必先點頂部選單「格式 → 製作純文字」</strong>（快捷鍵 <code>Shift + Command + T</code>），避免存成 <code>.rtf</code>；儲存時檔名打 <code>SKILL.md</code>，並<strong>取消勾選</strong>「如果沒有提供副檔名則使用 <code>.txt</code>」。</td></tr></tbody></table></div>
 <h3>看懂這 4 個符號，就能寫出乾淨的 <code>SKILL.md</code></h3>
@@ -2580,7 +2729,7 @@ AI 平台讀取技能包並不是「把所有開啟技能的所有檔案一次�
 <li><code>`反引號`</code>：框出檔名、關鍵字或固定欄位代碼（例如 <code>`references/guide.md`</code>、<code>`[待補充]`</code>）。</li>
 </ul><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：六、本單元常見疑問 FAQ →</button></div></section><section class="chunk-card" data-chunk-idx="5" data-chunk-title="六、本單元常見疑問 FAQ" data-h2-id="unit-3-h2-6" data-sec="unit-3"><span class="chunk-kicker">單元 3｜第 6 節 / 共 7 節</span><h2 id="unit-3-h2-6">六、本單元常見疑問 FAQ</h2>
 <details class="calm-drawer"><summary><span class="sum-txt">Q1：我的工作規範真的很複雜，500 中文字一定寫不完，該怎麼辦？</span></summary><div class="calm-drawer-body"><p style="margin:0;">
-A：不要為了湊字數刪掉重要業務規則，正確做法是**「主檔留骨幹，細節進抽屜」**。主檔只寫角色定位、核心步驟、固定輸出結構、安全紅線，以及一張 <code>References 按需調度表</code>（遇到情境 A 讀 <code>references/a.md</code>、遇到情境 B 讀 <code>references/b.md</code>）。<code>references/</code> 裡的檔案不受 500 字限制，長範本與檢核清單全放進去即可。</p></div></details>
+A：不要為了湊字數刪掉重要業務規則，正確做法是<strong>「主檔留骨幹，細節進抽屜」</strong>。主檔只寫角色定位、核心步驟、固定輸出結構、安全紅線，以及一張 <code>References 按需調度表</code>（遇到情境 A 讀 <code>references/a.md</code>、遇到情境 B 讀 <code>references/b.md</code>）。<code>references/</code> 裡的檔案不受 500 字限制，長範本與檢核清單全放進去即可。</p></div></details>
 <details class="calm-drawer"><summary><span class="sum-txt">Q2：既然單元 2 教我們統一用介面點選 /@主動呼叫，為什麼還要花心力寫description的觸發時機與排他條件？</span></summary><div class="calm-drawer-body"><p style="margin:0;">
 A：因為 <strong>Gemini 無法關閉已開啟技能的被動觸發</strong>。只要你的技能清單同時開著 2–3 支技能，沒被點名的技能每輪仍會被系統掃描 <code>description</code>；寫好清楚的職責邊界與排他條件，才能防其他技能亂搶答，同時也讓這支技能搬去其他支援自動路由的平台時照樣穩定。</p></div></details>
 <details class="calm-drawer"><summary><span class="sum-txt">Q3：用 Word 打完直接把副檔名改成.md可以嗎？</span></summary><div class="calm-drawer-body"><p style="margin:0;">
@@ -2644,7 +2793,7 @@ A：看任務決定。如果這支技能需要頻繁搭配 <strong>Gemini Notebo
 <p>完成本單元後，你會從「技能使用者」升級為「能獨立交付與驗收的技能創作者」：</p>
 <ol>
 <li><strong>鎖定高回報職場題目並決定技能架構</strong>：從日常高頻工作選出第 1 支題目，清楚判斷要做成「獨立技能」還是「搭配 <code>ta-core</code> 與 <strong>Gemini Notebook</strong> 的技能」。</li>
-<li><strong>二選一完成合規技能檔案</strong>：可選**路徑 A（直接改裝現成成熟職場範本）<strong>快速上手，或選</strong>路徑 B（與技能架構師協作打造）**從零建出 <code>SKILL.md</code> 與 <code>references/</code> 檔案。</li>
+<li><strong>二選一完成合規技能檔案</strong>：可選<strong>路徑 A（直接改裝現成成熟職場範本）</strong>快速上手，或選<strong>路徑 B（與技能架構師協作打造）</strong>從零建出 <code>SKILL.md</code> 與 <code>references/</code> 檔案。</li>
 <li><strong>避開實戰最常見的兩大硬傷</strong>：用真實字數工具確認正文 <strong>≤ 500 中文字</strong>（不輕信 AI 心算字數），並完成防呆純文字存檔與根層 <code>.zip</code> 打包上傳。</li>
 <li><strong>跑通上線前完整驗收</strong>：在全新對話完成「<strong>3 題最小驗收法</strong>」，並學會微調改版後的「<strong>新舊情境回歸測試</strong>」，確保修東不壞西。</li>
 </ol><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" data-edge="prev-unit" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：二、動工前準備：選題、架構判斷與實作雙軌選擇 →</button></div></section><section class="chunk-card" data-chunk-idx="1" data-chunk-title="二、動工前準備：選題、架構判斷與實作雙軌選擇" data-h2-id="unit-4-h2-2" data-sec="unit-4"><span class="chunk-kicker">單元 4｜第 2 節 / 共 7 節</span><h2 id="unit-4-h2-2">二、動工前準備：選題、架構判斷與實作雙軌選擇</h2>
@@ -2920,7 +3069,7 @@ work-weekly-assistant.zip                          work-weekly-assistant.zip
 <div class="trouble-group"><details class="trouble-drawer"><summary><span class="sum-txt">狀況 1｜上傳 <code>.zip</code> 時系統報錯「找不到 <code>SKILL.md</code>」</span></summary><div class="trouble-body"><p><strong>真正原因：</strong>① 壓縮到外層資料夾（多包一層）；或 ② Windows 存成 <code>SKILL.md.txt</code>／Mac 存成 <code>.rtf</code></p><p><strong>一步步自救解法：</strong>① 開啟顯示副檔名確認精確為 <code>SKILL.md</code> 純文字；② <strong>雙擊進資料夾內全選檔案再壓縮</strong>，點開 <code>.zip</code> 確認第一層即為 <code>SKILL.md</code> 後重傳。</p></div></details><details class="trouble-drawer"><summary><span class="sum-txt">狀況 2｜上傳成功也開了開關，但測試第 1 題沒照固定格式回答</span></summary><div class="trouble-body"><p><strong>真正原因：</strong>① 未透過介面點選 / <code>@</code> 主動呼叫新技能（或依賴型忘了同呼 <code>ta-core</code>）；② 沿用舊對話；③ 忘了關閉 <code>ta-work-skillarchitect</code>；④ 頂部 <code>---</code> 漏寫</p><p><strong>一步步自救解法：</strong>① 關閉 <code>ta-work-skillarchitect</code>；② 檢查 <code>SKILL.md</code> 頂部 <code>---</code> 成對且冒號後有半形空白；③ 開<strong>全新對話</strong>，透過介面點選 / <code>@</code> 主動呼叫新技能重測。</p></div></details><details class="trouble-drawer"><summary><span class="sum-txt">狀況 3｜第 3 題問拉麵時，AI 居然用週報格式回拉麵</span></summary><div class="trouble-body"><p><strong>真正原因：</strong><code>description</code> 寫太寬泛，或缺少排他描述，導致背景被動觸發亂搶答</p><p><strong>一步步自救解法：</strong>回到 <code>SKILL.md</code> 的 <code>description</code>，明確補上「僅於使用者提供工作進度要求整理週報時啟動；不適用於日常閒聊、生活推薦或一般知識問答」，重新打包上傳。</p></div></details><details class="trouble-drawer"><summary><span class="sum-txt">狀況 4｜AI 說字數已經在 500 字內，但貼到 Word 一算竟然 750 字</span></summary><div class="trouble-body"><p><strong>真正原因：</strong>LLM 心算中文字數常會低估（<strong>正常現象</strong>）</p><p><strong>一步步自救解法：</strong>直接把實算數字貼回對話，要求將長範例與細則搬入 <code>references/</code>、正文壓至 450 字以內，再用字數工具複查一次。</p></div></details><details class="trouble-drawer"><summary><span class="sum-txt">狀況 5｜走路徑 B 時，技能架構師一直停在提問討論，遲遲不給檔案</span></summary><div class="trouble-body"><p><strong>真正原因：</strong><code>ta-core</code> 採原子推進，會等你明確確認設計圖後才產出檔案</p><p><strong>一步步自救解法：</strong>直接回覆：「以上規劃確認沒問題，請直接輸出完整 <code>SKILL.md</code>（≤ 450 中文字）與 <code>references/</code> 檔案內容。」</p></div></details><details class="trouble-drawer"><summary><span class="sum-txt">狀況 6｜微調新規則重新上傳後，新功能有了，原本的輸出格式卻跑掉</span></summary><div class="trouble-body"><p><strong>真正原因：</strong>改寫時不小心覆蓋原本結構段，或主檔爆字數擠掉原本要求</p><p><strong>一步步自救解法：</strong>檢查改版後實算字數是否超標，將新增細節改放 <code>references/</code>，保留原本固定輸出骨架並重跑「新舊情境回歸測試」。</p></div></details></div><div class="chunk-nav web-only"><button class="chunk-nav-btn js-chunk-prev" type="button">← 上一節</button><button class="chunk-nav-btn primary js-chunk-next" type="button">下一節：七、單元 4 過關檢查清單與課後自檢 →</button></div></section><section class="chunk-card" data-chunk-idx="6" data-chunk-title="七、單元 4 過關檢查清單與課後自檢" data-h2-id="unit-4-h2-7" data-sec="unit-4"><span class="chunk-kicker">單元 4｜第 7 節 / 共 7 節</span><h2 id="unit-4-h2-7">七、單元 4 過關檢查清單與課後自檢</h2>
 <h3>本單元過關檢查清單</h3>
 <ul class="task-list">
-<li class="task-item"><label class="task-label"><input class="task-cb" data-task-id="task-36" type="checkbox"/><span class="task-text">已透過**路徑 A（範本改裝）<strong>或</strong>路徑 B（同時主動呼叫 <code>ta-core</code> ＋ <code>ta-work-skillarchitect</code>）**產出第 1 支個人技能的 <code>SKILL.md</code> 與對應 <code>references/</code>。</span></label></li>
+<li class="task-item"><label class="task-label"><input class="task-cb" data-task-id="task-36" type="checkbox"/><span class="task-text">已透過<strong>路徑 A（範本改裝）</strong>或<strong>路徑 B（同時主動呼叫 <code>ta-core</code> ＋ <code>ta-work-skillarchitect</code>）</strong>產出第 1 支個人技能的 <code>SKILL.md</code> 與對應 <code>references/</code>。</span></label></li>
 <li class="task-item"><label class="task-label"><input class="task-cb" data-task-id="task-37" type="checkbox"/><span class="task-text">已用字數工具<strong>實算</strong> <code>SKILL.md</code> 正文（不含 YAML）<strong>≤ 500 中文字</strong>，沒有只憑 AI 口頭回報。</span></label></li>
 <li class="task-item"><label class="task-label"><input class="task-cb" data-task-id="task-38" type="checkbox"/><span class="task-text">已親手「進資料夾全選壓縮」打包出 <code>.zip</code>，確認最外層即為 <code>SKILL.md</code>、無 <code>.md.txt</code> 並上傳成功。</span></label></li>
 <li class="task-item"><label class="task-label"><input class="task-cb" data-task-id="task-39" type="checkbox"/><span class="task-text">已關閉 <code>ta-work-skillarchitect</code>、依技能類型切對開關、開新對話，通過「3 題最小驗收法」。</span></label></li>
