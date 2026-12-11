@@ -1144,12 +1144,12 @@
             <div class="cover-meta">
               <div class="cover-meta-item">
                 <span class="meta-k">講者</span>
-                <span class="meta-v">課程講師</span>
+                <span class="meta-v">弄一下工作室</span>
               </div>
               <div class="cover-meta-sep" aria-hidden="true"></div>
               <div class="cover-meta-item">
                 <span class="meta-k">日期</span>
-                <span class="meta-v num">2026-12-08</span>
+                <time class="meta-v num" data-today-date></time>
               </div>
             </div>
           </div>
@@ -2921,10 +2921,27 @@
     if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) goTo(current + (dx < 0 ? 1 : -1));
   }, { passive: true });
 
+  function updateTodayDates() {
+    const now = new Date();
+    const today = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("-");
+    document.querySelectorAll("[data-today-date]").forEach((el) => {
+      el.textContent = today;
+      if (el.tagName === "TIME") el.setAttribute("datetime", today);
+    });
+  }
+
   window.addEventListener("hashchange", () => goTo(parseHashPage(), { skipHash: true }));
   window.addEventListener("resize", updateScale);
   document.addEventListener("fullscreenchange", () => setTimeout(updateScale, 60));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) updateTodayDates();
+  });
 
+  updateTodayDates();
   goTo(parseHashPage(), { skipHash: true });
   updateScale();
 })();
